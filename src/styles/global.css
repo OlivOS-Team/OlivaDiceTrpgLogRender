@@ -133,7 +133,9 @@ textarea {
 }
 
 .app-nav-links a {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 16px 20px;
   color: var(--color-brand-dark);
   font-size: 0.95rem;
@@ -807,6 +809,7 @@ textarea {
   }
 
   .app-nav-links a {
+    gap: 4px;
     padding: 14px 10px;
     font-size: 0.85rem;
   }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { GitBranch, Globe, MessagesSquare, Moon, Sun } from 'lucide-react'
 import logoUrl from './assets/logo.png'
 import { renderBBCode } from './domain/bbcode'
 import { parseLog } from './domain/log-parser'
@@ -452,9 +453,11 @@ export default function App() {
           </a>
           <div className="app-nav-links">
             <a href="https://dice.trpgwiki.com/" target="_blank" rel="noreferrer">
+              <Globe size={16} strokeWidth={1.8} aria-hidden="true" />
               主站
             </a>
             <a href="https://forum.olivos.run/" target="_blank" rel="noreferrer">
+              <MessagesSquare size={16} strokeWidth={1.8} aria-hidden="true" />
               论坛
             </a>
             <a
@@ -462,6 +465,7 @@ export default function App() {
               target="_blank"
               rel="noreferrer"
             >
+              <GitBranch size={16} strokeWidth={1.8} aria-hidden="true" />
               仓库
             </a>
             <button
@@ -472,7 +476,11 @@ export default function App() {
               aria-pressed={theme === 'dark'}
               title={theme === 'dark' ? '亮色模式' : '暗色模式'}
             >
-              {theme === 'dark' ? '☀' : '☾'}
+              {theme === 'dark' ? (
+                <Sun size={18} strokeWidth={1.8} aria-hidden="true" />
+              ) : (
+                <Moon size={18} strokeWidth={1.8} aria-hidden="true" />
+              )}
             </button>
           </div>
         </nav>
