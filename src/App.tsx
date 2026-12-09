@@ -451,7 +451,13 @@ export default function App() {
     <div id="top" className={`app-shell${immersive ? ' app-immersive' : ''}`}>
       <header className="app-header">
         <nav className="app-nav" aria-label="主导航">
-          <a className="app-nav-brand" href="#top" aria-label="青果跑团记录着色器">
+          <a
+            className="app-nav-brand"
+            href={window.location.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="青果跑团记录着色器（新标签页打开）"
+          >
             <img className="app-logo" src={logoUrl} alt="" />
             <h1 className="app-nav-brand-text">
               <span className="app-nav-brand-accent">青果</span>跑团记录着色器
