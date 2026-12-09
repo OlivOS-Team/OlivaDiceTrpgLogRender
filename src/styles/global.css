@@ -437,25 +437,13 @@ textarea {
 }
 
 .app-button:disabled {
-  opacity: 1;
+  opacity: 0.5;
   cursor: not-allowed;
-  background: var(--color-surface);
-  color: var(--color-brand-dark);
   box-shadow: none;
 }
 
 .app-button-action {
   font-weight: 700;
-}
-
-.app-button-action.is-pulsing {
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
-}
-
-.app-button-action.is-pulsing:hover:not(:disabled) {
-  background: #18a9ef;
-  color: var(--color-text-inverse);
 }
 
 .app-output {

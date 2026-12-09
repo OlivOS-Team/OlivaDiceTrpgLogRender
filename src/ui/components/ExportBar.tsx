@@ -19,9 +19,9 @@ export function ExportBar({
     <div className="export-bar">
       <button
         type="button"
-        className={`app-button app-button-action${needsRender ? ' is-pulsing' : ''}`}
+        className="app-button app-button-action"
         onClick={onRender}
-        disabled={!hasLog}
+        disabled={!hasLog || !needsRender}
       >
         重新染色
       </button>
