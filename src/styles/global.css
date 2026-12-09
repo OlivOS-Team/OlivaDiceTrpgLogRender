@@ -920,7 +920,7 @@ textarea {
 /* 暗色模式：深色 UI + 浅色输出纸张，保证玩家自定义颜色可读 */
 :root[data-theme='dark'] {
   --color-page-bg: #061c26;
-  --color-brand: #00a0ea;
+  --color-brand: #27bbff;
   --color-brand-dark: #9fe8ff;
   --color-brand-light: #123a4c;
   --color-text: #d8f3ff;
@@ -978,7 +978,7 @@ textarea {
 
 :root[data-theme='dark'] .option-chip:hover input:checked + span,
 :root[data-theme='dark'] .view-tab.is-active:hover {
-  background: #18a9ef;
+  background: #4fc8ff;
   color: var(--color-text-inverse);
   box-shadow: none;
 }
