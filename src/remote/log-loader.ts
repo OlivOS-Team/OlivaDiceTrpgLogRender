@@ -171,6 +171,9 @@ export function getServerBaseUrl(
   return servers[serverIndex]
 }
 
+/**
+ * 服务器返回的 liveTime、createTime 以及当前时间都以秒为单位。
+ */
 export function getRemainingSeconds(liveTime: number, createTime: number, now: number): number {
   return liveTime - (now - createTime)
 }

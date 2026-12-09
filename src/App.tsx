@@ -376,7 +376,7 @@ export default function App() {
         })
         setRemaining(
           log.liveTime > 0
-            ? getRemainingSeconds(log.liveTime, log.createTime, Date.now())
+            ? getRemainingSeconds(log.liveTime, log.createTime, Math.floor(Date.now() / 1000))
             : Number.POSITIVE_INFINITY,
         )
         applyLog(log.text, optionsRef.current)
@@ -415,7 +415,9 @@ export default function App() {
     if (!remote || remote.liveTime <= 0) return
 
     const timer = window.setInterval(() => {
-      setRemaining(getRemainingSeconds(remote.liveTime, remote.createTime, Date.now()))
+      setRemaining(
+        getRemainingSeconds(remote.liveTime, remote.createTime, Math.floor(Date.now() / 1000)),
+      )
     }, 1000)
 
     return () => window.clearInterval(timer)

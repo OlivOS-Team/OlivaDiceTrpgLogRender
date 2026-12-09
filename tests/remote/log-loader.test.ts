@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { crc32 } from '../../src/domain/crc32'
-import { loadRemoteLog, REMOTE_LOAD_ERROR } from '../../src/remote/log-loader'
+import { getRemainingSeconds, loadRemoteLog, REMOTE_LOAD_ERROR } from '../../src/remote/log-loader'
 
 const logText = '15:00:00 <小明>测试日志\n'
 
@@ -95,5 +95,11 @@ describe('loadRemoteLog', () => {
 
   it('rejects unknown server indexes', async () => {
     await expect(loadRemoteLog('abc', 99)).rejects.toThrow('未知的日志服务器')
+  })
+})
+
+describe('getRemainingSeconds', () => {
+  it('computes remaining seconds from second-based timestamps', () => {
+    expect(getRemainingSeconds(864000, 1000, 2000)).toBe(863000)
   })
 })
