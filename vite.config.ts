@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => {
     build: {
       // plugin-legacy 会自行设置现代/legacy 两套 target；单文件产物单独指定。
       ...(isSingle ? { target: 'es2017' as const } : {}),
+      // 导航 logo 约 4.3KB，内联后单文件产物不依赖外部资源。
+      assetsInlineLimit: 8192,
       outDir: isSingle ? 'dist-single' : 'dist',
       emptyOutDir: true,
     },

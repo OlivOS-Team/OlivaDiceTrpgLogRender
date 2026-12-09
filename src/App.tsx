@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import logoUrl from './assets/logo.png'
 import { renderBBCode } from './domain/bbcode'
 import { parseLog } from './domain/log-parser'
 import type { ParseWorkerRequest, ParseWorkerResponse } from './domain/log-parser/worker-types'
@@ -412,9 +413,7 @@ export default function App() {
       <header className="app-header">
         <nav className="app-nav" aria-label="主导航">
           <a className="app-nav-brand" href="#top" aria-label="青果跑团记录着色器">
-            <span className="app-logo" aria-hidden="true">
-              青
-            </span>
+            <img className="app-logo" src={logoUrl} alt="" />
             <span className="app-nav-brand-text">着色器</span>
           </a>
           <div className="app-nav-links">
