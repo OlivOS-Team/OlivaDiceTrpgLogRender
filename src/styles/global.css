@@ -950,19 +950,37 @@ textarea {
 
 :root[data-theme='dark'] .option-chip span,
 :root[data-theme='dark'] .view-tab {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-brand-dark);
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .option-chip input:checked + span,
+:root[data-theme='dark'] .view-tab.is-active {
   border-color: #9fe8ff;
+  background: var(--color-brand);
+  color: var(--color-text-inverse);
+  box-shadow: 0 0 0 1px #9fe8ff;
 }
 
 :root[data-theme='dark'] .option-chip:hover input:not(:checked) + span,
 :root[data-theme='dark'] .view-tab:hover:not(.is-active) {
-  background: #1fb6ff;
+  background: var(--color-brand-light);
+  color: var(--color-brand-dark);
+}
+
+:root[data-theme='dark'] .option-chip:hover input:checked + span,
+:root[data-theme='dark'] .view-tab.is-active:hover {
+  background: #18a9ef;
+  color: var(--color-text-inverse);
 }
 
 :root[data-theme='dark'] .log-textarea::placeholder {
   color: rgba(216, 243, 255, 0.45);
 }
 
-:root[data-theme='dark'] .switch-track {
+:root[data-theme='dark'] .switch-input:not(:checked) + .switch-track {
   background: #1d4a5f;
 }
 
