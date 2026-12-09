@@ -283,7 +283,7 @@ textarea {
   border-color: transparent;
   background: var(--color-surface);
   color: var(--color-brand-dark);
-  box-shadow: none;
+  box-shadow: var(--button-glow);
 }
 
 .option-chip:hover input:not(:checked) + span {
@@ -294,6 +294,7 @@ textarea {
 
 .option-chip:hover input:checked + span {
   background: var(--color-brand-light);
+  box-shadow: var(--button-glow-hover);
 }
 
 .option-chip input:focus-visible + span {
@@ -575,7 +576,11 @@ textarea {
   color: var(--color-brand-dark);
   border-color: transparent;
   font-weight: 600;
-  box-shadow: none;
+  box-shadow: var(--button-glow);
+}
+
+.view-tab.is-active:hover {
+  box-shadow: var(--button-glow-hover);
 }
 
 .output-panel {
@@ -985,6 +990,7 @@ textarea {
 :root[data-theme='dark'] .view-tab.is-active:hover {
   background: #18a9ef;
   color: var(--color-text-inverse);
+  box-shadow: none;
 }
 
 :root[data-theme='dark'] .log-textarea::placeholder {
