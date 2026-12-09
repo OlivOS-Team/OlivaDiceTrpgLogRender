@@ -1,0 +1,99 @@
+import { describe, expect, it, vi } from 'vitest'
+import { crc32 } from '../../src/domain/crc32'
+import { loadRemoteLog, REMOTE_LOAD_ERROR } from '../../src/remote/log-loader'
+
+const logText = '15:00:00 <小明>测试日志\n'
+
+const responseOf = (data: unknown, text = ''): Response =>
+  ({
+    ok: true,
+    status: 200,
+    json: async () => data,
+    text: async () => text,
+  }) as unknown as Response
+
+describe('loadRemoteLog', () => {
+  it('loads metadata and raw log with CRC verification', async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        responseOf({
+          code: 0,
+          crc32: crc32(logText),
+          size: logText.length,
+          fileName: '日志.txt',
+          createTime: 1000,
+          live: 864000,
+        }),
+      )
+      .mockResolvedValueOnce(responseOf(null, logText))
+
+    const progress: string[] = []
+    const result = await loadRemoteLog('abc', 0, {
+      fetchImpl,
+      onProgress: (message) => progress.push(message),
+    })
+
+    expect(result).toEqual({
+      text: logText,
+      fileName: '日志.txt',
+      createTime: 1000,
+      liveTime: 864000,
+    })
+    expect(progress[0]).toContain('[1/2]')
+    expect(progress[1]).toContain('[2/2]')
+  })
+
+  it('retries transient failures', async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce(
+        responseOf({
+          code: 0,
+          crc32: crc32(logText),
+          size: logText.length,
+          fileName: '日志.txt',
+          createTime: 1000,
+          live: 864000,
+        }),
+      )
+      .mockResolvedValueOnce(responseOf(null, logText))
+
+    const sleep = vi.fn(async () => undefined)
+    const result = await loadRemoteLog('abc', 0, {
+      fetchImpl,
+      sleep,
+      retryDelayMs: 10,
+    })
+
+    expect(sleep).toHaveBeenCalledTimes(1)
+    expect(result.text).toBe(logText)
+  })
+
+  it('fails immediately for server-side errors', async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(
+      responseOf({
+        code: 1,
+        content: '日志不存在',
+      }),
+    )
+    const sleep = vi.fn(async () => undefined)
+
+    await expect(loadRemoteLog('abc', 0, { fetchImpl, sleep })).rejects.toThrow('日志不存在')
+    expect(sleep).not.toHaveBeenCalled()
+  })
+
+  it('throws the legacy error message after exhausting retries', async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(new Error('network'))
+    const sleep = vi.fn(async () => undefined)
+
+    await expect(loadRemoteLog('abc', 0, { fetchImpl, sleep, maxAttempts: 2 })).rejects.toThrow(
+      REMOTE_LOAD_ERROR,
+    )
+  })
+
+  it('rejects unknown server indexes', async () => {
+    await expect(loadRemoteLog('abc', 99)).rejects.toThrow('未知的日志服务器')
+  })
+})
