@@ -453,7 +453,7 @@ export default function App() {
         <nav className="app-nav" aria-label="主导航">
           <a
             className="app-nav-brand"
-            href={window.location.href}
+            href={window.location.origin + window.location.pathname}
             target="_blank"
             rel="noreferrer"
             aria-label="青果跑团记录着色器（新标签页打开）"
