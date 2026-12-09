@@ -461,27 +461,23 @@ textarea {
 }
 
 .view-tabs {
-  display: inline-flex;
-  gap: 0;
+  display: flex;
+  gap: 10px;
   margin-bottom: 10px;
-  background: var(--color-brand);
-  box-shadow: var(--button-glow);
 }
 
 .view-tab {
-  padding: 8px 20px;
-  border: 0;
+  padding: 7px 18px;
+  border: 2px solid var(--color-surface);
   border-radius: 0;
   background: var(--color-brand);
   color: var(--color-text-inverse);
   cursor: pointer;
+  box-shadow: none;
   transition:
     background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.view-tab + .view-tab {
-  border-left: 1px solid #ffffff;
+    color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .view-tab:hover:not(.is-active) {
@@ -491,7 +487,9 @@ textarea {
 .view-tab.is-active {
   background: var(--color-surface);
   color: var(--color-brand-dark);
+  border-color: var(--color-surface);
   font-weight: 600;
+  box-shadow: var(--button-glow);
 }
 
 .output-panel {
