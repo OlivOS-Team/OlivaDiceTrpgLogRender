@@ -226,11 +226,13 @@ textarea {
 .about-dialog::-webkit-scrollbar {
   width: 10px;
   height: 10px;
+  cursor: default;
 }
 
 .log-textarea::-webkit-scrollbar-track,
 .about-dialog::-webkit-scrollbar-track {
   background: var(--scrollbar-track);
+  cursor: default;
 }
 
 .log-textarea::-webkit-scrollbar-thumb,
@@ -238,6 +240,12 @@ textarea {
   border: 1px solid var(--scrollbar-track);
   background: var(--scrollbar-thumb);
   background-clip: padding-box;
+  cursor: default;
+}
+
+.log-textarea::-webkit-scrollbar-thumb:active,
+.about-dialog::-webkit-scrollbar-thumb:active {
+  cursor: default;
 }
 
 .log-textarea::-webkit-scrollbar-thumb:hover,
@@ -257,6 +265,7 @@ textarea {
 }
 
 .log-textarea::-webkit-resizer {
+  cursor: ns-resize;
   background:
     linear-gradient(
       135deg,
