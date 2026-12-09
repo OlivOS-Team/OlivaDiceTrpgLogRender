@@ -913,19 +913,19 @@ textarea {
 
 /* 暗色模式：深色 UI + 浅色输出纸张，保证玩家自定义颜色可读 */
 :root[data-theme='dark'] {
-  --color-page-bg: #061c26;
-  --color-brand: #27bbff;
-  --color-brand-dark: #9fe8ff;
-  --color-brand-light: #123a4c;
-  --color-text: #d8f3ff;
-  --color-text-muted: rgba(216, 243, 255, 0.62);
-  --color-text-inverse: #ffffff;
-  --color-surface: #0f3040;
-  --color-surface-muted: #0a2431;
-  --color-border: #1d4a5f;
-  --color-danger: #b02a42;
-  --color-danger-dark: #ff8fa3;
-  --color-success: #4ade9a;
+  --color-page-bg: #242933;
+  --color-brand: #88c0d0;
+  --color-brand-dark: #a9d6e3;
+  --color-brand-light: #434c5e;
+  --color-text: #eceff4;
+  --color-text-muted: #aeb8c8;
+  --color-text-inverse: #2e3440;
+  --color-surface: #3b4252;
+  --color-surface-muted: #2e3440;
+  --color-border: #4c566a;
+  --color-danger: #bf616a;
+  --color-danger-dark: #e8a3aa;
+  --color-success: #a3be8c;
   --shadow-small: 8px 8px 22px -2px rgba(0, 0, 0, 0.5), 20px 20px 40px -8px rgba(0, 0, 0, 0.35);
   --shadow-dialog: 0 18px 44px rgba(0, 0, 0, 0.55);
   --button-glow: 4px 4px 12px rgba(0, 0, 0, 0.45), 9px 9px 22px rgba(0, 0, 0, 0.3);
@@ -939,12 +939,12 @@ textarea {
 }
 
 :root[data-theme='dark'] .app-logo {
-  border-color: #9fe8ff;
+  border-color: #d8dee9;
 }
 
 :root[data-theme='dark'] .option-chip span,
 :root[data-theme='dark'] .view-tab {
-  border-color: #3f7f99;
+  border-color: var(--color-border);
   background: transparent;
   color: var(--color-brand-dark);
   box-shadow: none;
@@ -961,25 +961,29 @@ textarea {
 :root[data-theme='dark'] .option-chip:hover input:not(:checked) + span,
 :root[data-theme='dark'] .view-tab:hover:not(.is-active) {
   background: transparent;
-  border-color: #9fe8ff;
+  border-color: var(--color-brand);
   color: var(--color-brand-dark);
-  box-shadow: inset 0 0 0 1px rgba(159, 232, 255, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(136, 192, 208, 0.35);
 }
 
 :root[data-theme='dark'] .option-chip:hover input:checked + span,
 :root[data-theme='dark'] .view-tab.is-active:hover {
-  background: #4fc8ff;
+  background: #9fd3e0;
   color: var(--color-text-inverse);
   box-shadow: none;
 }
 
 :root[data-theme='dark'] .log-textarea::placeholder {
-  color: rgba(216, 243, 255, 0.45);
+  color: rgba(236, 239, 244, 0.45);
 }
 
 :root[data-theme='dark'] .switch-input:not(:checked) + .switch-track {
   background: transparent;
-  box-shadow: inset 0 0 0 2px #3f7f99;
+  box-shadow: inset 0 0 0 2px var(--color-border);
+}
+
+:root[data-theme='dark'] .switch-thumb {
+  background: #eceff4;
 }
 
 :root[data-theme='dark'] .player-color-swatch {
@@ -989,7 +993,7 @@ textarea {
 :root[data-theme='dark'] .player-color-control:hover .player-color-swatch {
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.35),
-    0 0 0 3px #1d4a5f;
+    0 0 0 3px var(--color-border);
 }
 
 :root[data-theme='dark'] .lightbox {
@@ -997,17 +1001,21 @@ textarea {
 }
 
 :root[data-theme='dark'] .app-footer {
-  color: rgba(216, 243, 255, 0.62);
+  color: rgba(236, 239, 244, 0.62);
 }
 
 :root[data-theme='dark'] .app-error {
-  background: #3a1620;
-  color: #ff8fa3;
+  background: #3b2a2e;
+  color: #f0b8bd;
 }
 
 :root[data-theme='dark'] .remote-countdown,
 :root[data-theme='dark'] .remote-status-expired {
-  color: #ff8fa3;
+  color: #e8a3aa;
+}
+
+:root[data-theme='dark'] .log-delete {
+  color: #ffffff;
 }
 
 /* 输出区保持浅色“纸张”，避免深色玩家颜色在暗背景上不可读 */
