@@ -548,15 +548,6 @@ textarea {
   margin-bottom: 10px;
 }
 
-.view-submenu-label {
-  color: #ffffff;
-  font-size: 0.9rem;
-}
-
-:root[data-theme='dark'] .view-submenu-label {
-  color: var(--color-text-muted);
-}
-
 .view-submenu .option-chip {
   width: auto;
   min-width: 160px;

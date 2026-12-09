@@ -577,7 +577,6 @@ export default function App() {
         <ViewTabs mode={mode} onModeChange={setMode} />
         {mode === 'rgl' && (
           <div className="view-submenu" role="group" aria-label="回声工坊选项">
-            <span className="view-submenu-label">回声工坊选项</span>
             <label className="option-chip">
               <input
                 type="checkbox"
