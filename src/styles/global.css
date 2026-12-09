@@ -261,12 +261,6 @@ textarea {
   background: var(--color-brand-light);
 }
 
-.option-chip input:checked + span::before {
-  content: '✔';
-  margin-right: 5px;
-  font-size: 0.8rem;
-}
-
 .option-chip input:focus-visible + span {
   outline: 2px solid var(--color-surface);
   outline-offset: 2px;
