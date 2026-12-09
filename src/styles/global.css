@@ -437,8 +437,10 @@ textarea {
 }
 
 .app-button:disabled {
-  opacity: 0.5;
+  opacity: 1;
   cursor: not-allowed;
+  background: var(--color-surface);
+  color: var(--color-brand-dark);
   box-shadow: none;
 }
 
