@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { GitBranch, Globe, Info, MessagesSquare, Moon, Sun } from 'lucide-react'
+import { Globe, Info, MessagesSquare, Moon, Sun } from 'lucide-react'
+import { FaGithub } from 'react-icons/fa6'
 import logoUrl from './assets/logo.png'
 import { renderBBCode } from './domain/bbcode'
 import { parseLog } from './domain/log-parser'
@@ -478,7 +479,7 @@ export default function App() {
               rel="noreferrer"
               aria-label="仓库"
             >
-              <GitBranch size={16} strokeWidth={1.8} aria-hidden="true" />
+              <FaGithub size={16} aria-hidden="true" />
               <span className="nav-link-text">仓库</span>
             </a>
             <button
