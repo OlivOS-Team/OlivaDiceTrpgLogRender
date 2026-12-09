@@ -233,12 +233,12 @@ textarea {
   align-items: center;
   justify-content: center;
   min-width: 64px;
-  padding: 10px 16px;
-  border: 0;
+  padding: 8px 14px;
+  border: 2px solid var(--color-surface);
   border-radius: 0;
-  background: var(--color-surface);
-  box-shadow: var(--button-glow);
-  color: var(--color-brand-dark);
+  background: var(--color-brand);
+  box-shadow: none;
+  color: var(--color-text-inverse);
   font-size: 0.9rem;
   line-height: 1;
   transition:
@@ -248,8 +248,17 @@ textarea {
 }
 
 .option-chip input:checked + span {
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
+  background: var(--color-surface);
+  color: var(--color-brand-dark);
+  box-shadow: var(--button-glow);
+}
+
+.option-chip:hover input:not(:checked) + span {
+  background: #18a9ef;
+}
+
+.option-chip:hover input:checked + span {
+  background: var(--color-brand-light);
 }
 
 .option-chip input:checked + span::before {
