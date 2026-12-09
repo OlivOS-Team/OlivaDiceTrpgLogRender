@@ -35,7 +35,7 @@ function imageUrl(code: string): string {
 
 function imageHtml(originalCode: string, url: string): string {
   const alt = encodeHtml(originalCode).replace('[', '&#91;')
-  return `<div style='text-indent:4em;'><a class='suitableImageLink' target='_blank' href='${url}'><img alt='${alt}' class='suitableImage lazy' data-original='${url}'></a></div>`
+  return `<div style='text-indent:4em;'><a class='suitableImageLink' target='_blank' href='${url}'><img alt='${alt}' class='suitableImage lazy' loading='lazy' data-original='${url}'></a></div>`
 }
 
 function replaceMatches(

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { renderBBCode } from './domain/bbcode'
 import { parseLog } from './domain/log-parser'
+import type { ParseWorkerRequest, ParseWorkerResponse } from './domain/log-parser/worker-types'
+import LogWorker from './domain/log-parser/worker?worker&inline'
 import type { LogEntry, Player, RenderOptions, ViewEntry } from './domain/model'
 import { transformEntries } from './domain/transform'
 import { exportDoc } from './export/doc'
@@ -40,6 +42,8 @@ const OPTION_ITEMS: Array<{ key: keyof RenderOptions; label: string }> = [
   { key: 'viewTime', label: '发言时间' },
   { key: 'viewCommand', label: '骰指令' },
 ]
+
+const WORKER_THRESHOLD = 200_000
 
 interface RemoteInfo {
   fileName: string
@@ -97,25 +101,98 @@ export default function App() {
 
   const previewRef = useRef<HTMLDivElement>(null)
   const optionsRef = useRef(options)
+  const workerRef = useRef<Worker | null>(null)
+  const parseRequestIdRef = useRef(0)
 
   useEffect(() => {
     optionsRef.current = options
   }, [options])
+
+  useEffect(() => {
+    if (import.meta.env.MODE === 'test') return
+
+    let worker: Worker
+    try {
+      worker = new LogWorker()
+    } catch {
+      return
+    }
+
+    workerRef.current = worker
+    return () => {
+      worker.terminate()
+      workerRef.current = null
+    }
+  }, [])
 
   const codeText = useMemo(
     () => renderBBCode(entries, players, options.viewTime),
     [entries, players, options.viewTime],
   )
 
-  const applyLog = useCallback((text: string, nextOptions: RenderOptions) => {
-    const parsed = parseLog(text)
-    setPlayers(parsed.players)
-    setParsedEntries(parsed.entries)
-    setEntries(transformEntries(parsed.entries, parsed.players, nextOptions))
-    setNeedRedecode(false)
-    setNeedsRender(false)
-    setMode('preview')
-  }, [])
+  const parseText = useCallback(
+    (
+      text: string,
+      nextOptions: RenderOptions,
+    ): Promise<{
+      entries: LogEntry[]
+      players: Record<string, Player>
+      viewEntries: ViewEntry[]
+    }> => {
+      const worker = workerRef.current
+
+      if (!worker || text.length < WORKER_THRESHOLD) {
+        const parsed = parseLog(text)
+        return Promise.resolve({
+          entries: parsed.entries,
+          players: parsed.players,
+          viewEntries: transformEntries(parsed.entries, parsed.players, nextOptions),
+        })
+      }
+
+      const id = parseRequestIdRef.current + 1
+      parseRequestIdRef.current = id
+
+      return new Promise((resolve, reject) => {
+        const handleMessage = (event: MessageEvent<ParseWorkerResponse>) => {
+          if (event.data.id !== id) return
+          worker.removeEventListener('message', handleMessage)
+          worker.removeEventListener('error', handleError)
+          resolve({
+            entries: event.data.entries,
+            players: event.data.players,
+            viewEntries: event.data.viewEntries,
+          })
+        }
+
+        const handleError = (event: ErrorEvent) => {
+          worker.removeEventListener('message', handleMessage)
+          worker.removeEventListener('error', handleError)
+          reject(event.error instanceof Error ? event.error : new Error('解析失败'))
+        }
+
+        worker.addEventListener('message', handleMessage)
+        worker.addEventListener('error', handleError)
+
+        const request: ParseWorkerRequest = { id, text, options: nextOptions }
+        worker.postMessage(request)
+      })
+    },
+    [],
+  )
+
+  const applyLog = useCallback(
+    async (text: string, nextOptions: RenderOptions) => {
+      const result = await parseText(text, nextOptions)
+      setPlayers(result.players)
+      setParsedEntries(result.entries)
+      setEntries(result.viewEntries)
+      setNeedRedecode(false)
+      setNeedsRender(false)
+      setMode('preview')
+    },
+    [parseText],
+  )
 
   const handleTextChange = (value: string) => {
     setRawText(value)
@@ -144,19 +221,26 @@ export default function App() {
     setError(null)
 
     window.setTimeout(() => {
-      if (needRedecode) {
-        const parsed = parseLog(rawText)
-        setPlayers(parsed.players)
-        setParsedEntries(parsed.entries)
-        setEntries(transformEntries(parsed.entries, parsed.players, optionsRef.current))
-        setNeedRedecode(false)
-      } else {
-        setEntries(transformEntries(parsedEntries, players, optionsRef.current))
-      }
+      void (async () => {
+        try {
+          if (needRedecode) {
+            const result = await parseText(rawText, optionsRef.current)
+            setPlayers(result.players)
+            setParsedEntries(result.entries)
+            setEntries(result.viewEntries)
+            setNeedRedecode(false)
+          } else {
+            setEntries(transformEntries(parsedEntries, players, optionsRef.current))
+          }
 
-      setMode('preview')
-      setNeedsRender(false)
-      setProgress(null)
+          setMode('preview')
+          setNeedsRender(false)
+        } catch (renderError) {
+          setError(renderError instanceof Error ? renderError.message : String(renderError))
+        } finally {
+          setProgress(null)
+        }
+      })()
     }, 20)
   }
 
@@ -257,7 +341,15 @@ export default function App() {
             : Number.POSITIVE_INFINITY,
         )
         applyLog(log.text, optionsRef.current)
-        setProgress(null)
+          .then(() => {
+            if (!cancelled) setProgress(null)
+          })
+          .catch((parseError: unknown) => {
+            if (!cancelled) {
+              setError(parseError instanceof Error ? parseError.message : String(parseError))
+              setProgress(null)
+            }
+          })
       } catch (loadError) {
         if (!cancelled) {
           setError(loadError instanceof Error ? loadError.message : String(loadError))

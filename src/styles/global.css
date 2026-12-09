@@ -381,6 +381,8 @@ textarea {
   position: relative;
   padding-right: 5.5em;
   margin: 2px 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 29px;
 }
 
 .log-delete {
