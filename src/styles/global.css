@@ -724,6 +724,8 @@ textarea {
   justify-content: center;
   padding: 20px;
   background: var(--overlay);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .progress-dialog {
