@@ -74,8 +74,8 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
           <blockquote className="about-quote">
             世界是属于每一个人的。要创造一个充满逻辑并尊重每一个人的世界。
             <cite>
-              ——A. Бабуров, A. Гутнов, И. Лежава
-              等《新居民要素：通往新城市之路》，莫斯科：Стройиздат，1966
+              ——A. Бабуров, A. Гутнов, И. Лежава и др. «Новый элемент расселения: на пути к новому
+              городу» . Москва: Стройиздат, A.D. 1966.
             </cite>
           </blockquote>
         </div>
