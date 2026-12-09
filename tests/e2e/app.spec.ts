@@ -1,0 +1,95 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { expect, test } from '@playwright/test'
+
+const fixture = (name: string): string =>
+  readFileSync(resolve(process.cwd(), 'tests/fixtures/logs', `${name}.txt`), 'utf8')
+
+test('renders pasted log and switches between preview and code', async ({ page }) => {
+  await page.goto('/')
+  await page.fill('#logContent', fixture('oliva'))
+  await page.getByRole('button', { name: '重新染色' }).click()
+
+  const preview = page.locator('.log-preview')
+  await expect(preview.getByText('大家好，开团了。')).toBeVisible()
+  await expect(preview.getByText('场外吐槽')).toHaveCount(0)
+
+  await page.getByRole('tab', { name: '论坛代码' }).click()
+  await expect(page.locator('.log-code')).toContainText('[color=#0080ff]<张三> 大家好，开团了。')
+
+  await page.getByRole('tab', { name: '预览染色' }).click()
+  await expect(preview.getByText('大家好，开团了。')).toBeVisible()
+})
+
+test('option switches and player visibility affect the preview', async ({ page }) => {
+  await page.goto('/')
+  await page.fill('#logContent', fixture('oliva'))
+  await page.getByRole('button', { name: '重新染色' }).click()
+
+  const preview = page.locator('.log-preview')
+
+  await page.getByLabel('场外发言').check()
+  await page.getByLabel('骰指令').check()
+  await page.getByRole('button', { name: '重新染色' }).click()
+
+  await expect(preview.getByText('场外吐槽')).toBeVisible()
+  await expect(preview.getByText('.ra 力量')).toBeVisible()
+
+  await page.getByLabel('显示玩家 张三').uncheck()
+  await expect(page.locator('.log-row').filter({ hasText: '<张三>' }).first()).toBeHidden()
+})
+
+test('F9 toggles immersive mode', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.app-controls')).toBeVisible()
+
+  await page.keyboard.press('F9')
+  await expect(page.locator('.app-controls')).toHaveCount(0)
+
+  await page.keyboard.press('F9')
+  await expect(page.locator('.app-controls')).toBeVisible()
+})
+
+test('exports the raw log as txt', async ({ page }) => {
+  await page.goto('/')
+  await page.fill('#logContent', fixture('oliva'))
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载原始文件' }).click()
+  const download = await downloadPromise
+
+  expect(download.suggestedFilename()).toBe('跑团日志.txt')
+  const path = await download.path()
+  expect(readFileSync(path, 'utf8')).toBe(fixture('oliva'))
+})
+
+test('exports a Word-compatible doc', async ({ page }) => {
+  await page.goto('/')
+  await page.fill('#logContent', fixture('oliva'))
+  await page.getByRole('button', { name: '重新染色' }).click()
+  await expect(page.getByText('大家好，开团了。')).toBeVisible()
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载 DOC' }).click()
+  const download = await downloadPromise
+
+  expect(download.suggestedFilename()).toBe('跑团日志.doc')
+  const path = await download.path()
+  const content = readFileSync(path, 'utf8')
+
+  expect(content).toContain('Mime-Version: 1.0')
+  expect(content).toContain('张三')
+})
+
+test('copies BBCode to the clipboard', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  await page.fill('#logContent', fixture('oliva'))
+  await page.getByRole('button', { name: '重新染色' }).click()
+
+  await page.getByRole('tab', { name: '论坛代码' }).click()
+  await page.getByRole('button', { name: '复制结果' }).click()
+
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText())
+  expect(clipboard).toContain('[color=#0080ff]<张三> 大家好，开团了。')
+})

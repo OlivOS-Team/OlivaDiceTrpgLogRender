@@ -1,10 +1,418 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { renderBBCode } from './domain/bbcode'
+import { parseLog } from './domain/log-parser'
+import type { LogEntry, Player, RenderOptions, ViewEntry } from './domain/model'
+import { transformEntries } from './domain/transform'
+import { exportDoc } from './export/doc'
+import { exportTxt } from './export/txt'
+import { parseRemoteHash } from './remote/hash'
+import { getRemainingSeconds, loadRemoteLog } from './remote/log-loader'
+import { CodeView } from './ui/components/CodeView'
+import { ExportBar } from './ui/components/ExportBar'
+import { ImageLightbox } from './ui/components/ImageLightbox'
+import { LogInput } from './ui/components/LogInput'
+import { PlayerTable } from './ui/components/PlayerTable'
+import { PreviewList } from './ui/components/PreviewList'
+import { RemoteStatus } from './ui/components/RemoteStatus'
+import { ViewTabs, type ViewMode } from './ui/components/ViewTabs'
+import { DOC_STYLES } from './ui/docStyles'
+
+const STORAGE_KEYS: Record<keyof RenderOptions, string> = {
+  viewTime: 'visibility_TIME',
+  viewCode: 'visibility_CODE',
+  viewOB: 'visibility_OB',
+  viewCommand: 'visibility_COMMAND',
+  viewImage: 'visibility_IMAGE',
+}
+
+const DEFAULT_OPTIONS: RenderOptions = {
+  viewTime: true,
+  viewCode: false,
+  viewOB: false,
+  viewCommand: false,
+  viewImage: false,
+}
+
+const OPTION_ITEMS: Array<{ key: keyof RenderOptions; label: string }> = [
+  { key: 'viewImage', label: '在线图片' },
+  { key: 'viewCode', label: '框架代码' },
+  { key: 'viewOB', label: '场外发言' },
+  { key: 'viewTime', label: '发言时间' },
+  { key: 'viewCommand', label: '骰指令' },
+]
+
+interface RemoteInfo {
+  fileName: string
+  liveTime: number
+  createTime: number
+}
+
+function readOptions(): RenderOptions {
+  const read = (key: keyof RenderOptions): boolean => {
+    const stored = localStorage.getItem(STORAGE_KEYS[key])
+    return stored == null ? DEFAULT_OPTIONS[key] : Boolean(Number(stored))
+  }
+
+  return {
+    viewTime: read('viewTime'),
+    viewCode: read('viewCode'),
+    viewOB: read('viewOB'),
+    viewCommand: read('viewCommand'),
+    viewImage: read('viewImage'),
+  }
+}
+
+function confirmBrowserDownload(): boolean {
+  const ua = navigator.userAgent
+  if (ua.includes('QQ') || ua.includes('MicroMessenger')) {
+    return window.confirm('检测到 QQ/微信内置浏览器，下载可能失败。是否继续尝试？')
+  }
+  return true
+}
+
+function stripHtml(content: string): string {
+  const element = document.createElement('div')
+  element.innerHTML = content
+  return element.textContent ?? ''
+}
+
 export default function App() {
+  const [rawText, setRawText] = useState('')
+  const [options, setOptions] = useState<RenderOptions>(readOptions)
+  const [players, setPlayers] = useState<Record<string, Player>>({})
+  const [parsedEntries, setParsedEntries] = useState<LogEntry[]>([])
+  const [entries, setEntries] = useState<ViewEntry[]>([])
+  const [mode, setMode] = useState<ViewMode>('preview')
+  const [logName, setLogName] = useState('跑团日志')
+  const [needRedecode, setNeedRedecode] = useState(true)
+  const [needsRender, setNeedsRender] = useState(false)
+  const [edited, setEdited] = useState(false)
+  const [immersive, setImmersive] = useState(false)
+  const [progress, setProgress] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  const [remote, setRemote] = useState<RemoteInfo | null>(null)
+  const [remaining, setRemaining] = useState(Number.POSITIVE_INFINITY)
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
+
+  const previewRef = useRef<HTMLDivElement>(null)
+  const optionsRef = useRef(options)
+
+  useEffect(() => {
+    optionsRef.current = options
+  }, [options])
+
+  const codeText = useMemo(
+    () => renderBBCode(entries, players, options.viewTime),
+    [entries, players, options.viewTime],
+  )
+
+  const applyLog = useCallback((text: string, nextOptions: RenderOptions) => {
+    const parsed = parseLog(text)
+    setPlayers(parsed.players)
+    setParsedEntries(parsed.entries)
+    setEntries(transformEntries(parsed.entries, parsed.players, nextOptions))
+    setNeedRedecode(false)
+    setNeedsRender(false)
+    setMode('preview')
+  }, [])
+
+  const handleTextChange = (value: string) => {
+    setRawText(value)
+    setNeedRedecode(true)
+    setNeedsRender(true)
+  }
+
+  const handleOptionChange = (key: keyof RenderOptions, value: boolean) => {
+    setOptions((previous) => ({ ...previous, [key]: value }))
+    localStorage.setItem(STORAGE_KEYS[key], String(Number(value)))
+    setNeedsRender(true)
+  }
+
+  const handlePlayerChange = (id: string, patch: Partial<Player>) => {
+    setPlayers((previous) => ({ ...previous, [id]: { ...previous[id], ...patch } }))
+    setNeedsRender(true)
+  }
+
+  const handleRender = () => {
+    if (edited && !window.confirm('你可能编辑了染色文本，重新染色会丢失这些修改。是否继续？')) {
+      return
+    }
+
+    setEdited(false)
+    setProgress('正在进行染色计算中...')
+    setError(null)
+
+    window.setTimeout(() => {
+      if (needRedecode) {
+        const parsed = parseLog(rawText)
+        setPlayers(parsed.players)
+        setParsedEntries(parsed.entries)
+        setEntries(transformEntries(parsed.entries, parsed.players, optionsRef.current))
+        setNeedRedecode(false)
+      } else {
+        setEntries(transformEntries(parsedEntries, players, optionsRef.current))
+      }
+
+      setMode('preview')
+      setNeedsRender(false)
+      setProgress(null)
+    }, 20)
+  }
+
+  const handleEditEntry = (index: number, content: string) => {
+    setEntries((previous) =>
+      previous.map((entry, entryIndex) => (entryIndex === index ? { ...entry, content } : entry)),
+    )
+    setEdited(true)
+  }
+
+  const handleDeleteEntry = (index: number) => {
+    setEntries((previous) => previous.filter((_, entryIndex) => entryIndex !== index))
+    setEdited(true)
+  }
+
+  const handleExportTxt = () => {
+    if (!rawText || !confirmBrowserDownload()) return
+    exportTxt(logName, rawText)
+  }
+
+  const handleExportDoc = async () => {
+    if (!previewRef.current) {
+      setError('请先完成染色')
+      return
+    }
+    if (!confirmBrowserDownload()) return
+
+    try {
+      const result = await exportDoc(previewRef.current, logName, DOC_STYLES)
+      setToast(
+        result.skippedImages > 0
+          ? `已导出，但 ${result.skippedImages} 张图片因跨域无法嵌入`
+          : 'DOC 已导出',
+      )
+    } catch (exportError) {
+      setError(exportError instanceof Error ? exportError.message : String(exportError))
+    }
+  }
+
+  const previewText = (): string =>
+    entries
+      .map((entry) => {
+        const player = players[entry.id]
+        if (!player) return ''
+        const time = options.viewTime ? `${entry.time ?? ''} ` : ''
+        const content = options.viewImage ? stripHtml(entry.content) : entry.content
+        return `${time}<${player.player}> ${content}`
+      })
+      .filter(Boolean)
+      .join('\n')
+
+  const handleCopy = async () => {
+    const text = mode === 'code' ? codeText : previewText()
+
+    try {
+      await navigator.clipboard.writeText(text)
+      setToast('复制成功')
+    } catch {
+      const textarea = document.createElement('textarea')
+      textarea.value = text
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      textarea.remove()
+      setToast('复制成功')
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false
+
+    const load = async () => {
+      const remoteRef = parseRemoteHash(window.location.hash)
+      if (!remoteRef) return
+
+      setError(null)
+      setProgress('[1/2]正在搜索文件，请稍后....')
+
+      try {
+        const log = await loadRemoteLog(remoteRef.file, remoteRef.serverIndex, {
+          onProgress: (message) => {
+            if (!cancelled) setProgress(message)
+          },
+        })
+
+        if (cancelled) return
+
+        setRawText(log.text)
+        setLogName(log.fileName)
+        setRemote({
+          fileName: log.fileName,
+          liveTime: log.liveTime,
+          createTime: log.createTime,
+        })
+        setRemaining(
+          log.liveTime > 0
+            ? getRemainingSeconds(log.liveTime, log.createTime, Date.now())
+            : Number.POSITIVE_INFINITY,
+        )
+        applyLog(log.text, optionsRef.current)
+        setProgress(null)
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : String(loadError))
+          setProgress(null)
+        }
+      }
+    }
+
+    void load()
+
+    const handleHashChange = () => {
+      setNeedRedecode(true)
+      void load()
+    }
+
+    window.addEventListener('hashchange', handleHashChange)
+    return () => {
+      cancelled = true
+      window.removeEventListener('hashchange', handleHashChange)
+    }
+  }, [applyLog])
+
+  useEffect(() => {
+    if (!remote || remote.liveTime <= 0) return
+
+    const timer = window.setInterval(() => {
+      setRemaining(getRemainingSeconds(remote.liveTime, remote.createTime, Date.now()))
+    }, 1000)
+
+    return () => window.clearInterval(timer)
+  }, [remote])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'F9') {
+        event.preventDefault()
+        setImmersive((value) => !value)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), 3000)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
   return (
-    <main className="app-shell">
+    <div className={`app-shell${immersive ? ' app-immersive' : ''}`}>
       <header className="app-header">
-        <h1>青果跑团记录着色器</h1>
-        <p>现代化版本正在建设中。</p>
+        <div>
+          <h1>青果跑团记录着色器</h1>
+          <p className="app-subtitle">OlivaDice 现代化重构 · v0.1.0</p>
+        </div>
+        <nav className="app-links" aria-label="相关链接">
+          <a href="https://dice.trpgwiki.com/" target="_blank" rel="noreferrer">
+            主站
+          </a>
+          <a href="https://forum.olivos.run/" target="_blank" rel="noreferrer">
+            论坛
+          </a>
+          <a
+            href="https://github.com/OlivOS-Team/OlivaDiceTrpgLogRender"
+            target="_blank"
+            rel="noreferrer"
+          >
+            仓库
+          </a>
+        </nav>
       </header>
-    </main>
+
+      {!immersive && (
+        <section className="app-controls" aria-label="控制区">
+          <LogInput value={rawText} onChange={handleTextChange} />
+
+          <div className="options-row" role="group" aria-label="显示选项">
+            {OPTION_ITEMS.map(({ key, label }) => (
+              <label key={key} className="option-checkbox">
+                <input
+                  type="checkbox"
+                  checked={options[key]}
+                  onChange={(event) => handleOptionChange(key, event.target.checked)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+
+          {progress && (
+            <p className="app-status" role="status">
+              {progress}
+            </p>
+          )}
+          {error && (
+            <p className="app-error" role="alert">
+              {error}
+            </p>
+          )}
+          {remote && <RemoteStatus remaining={remaining} fileName={remote.fileName} />}
+
+          <PlayerTable players={players} onChange={handlePlayerChange} />
+
+          <ExportBar
+            needsRender={needsRender}
+            hasLog={Boolean(rawText)}
+            onRender={handleRender}
+            onExportTxt={handleExportTxt}
+            onExportDoc={() => void handleExportDoc()}
+            onCopy={() => void handleCopy()}
+          />
+        </section>
+      )}
+
+      <main className="app-output">
+        <ViewTabs mode={mode} onModeChange={setMode} />
+        <div className="app-card output-panel">
+          <div className={`output-view${mode === 'preview' ? '' : ' is-hidden'}`} ref={previewRef}>
+            {entries.length > 0 ? (
+              <PreviewList
+                entries={entries}
+                players={players}
+                viewTime={options.viewTime}
+                viewImage={options.viewImage}
+                onEdit={handleEditEntry}
+                onDelete={handleDeleteEntry}
+                onImageClick={setLightboxSrc}
+              />
+            ) : (
+              <p className="output-placeholder">粘贴日志并点击“重新染色”后，这里会显示预览。</p>
+            )}
+          </div>
+          <div className={`output-view${mode === 'code' ? '' : ' is-hidden'}`}>
+            {entries.length > 0 ? (
+              <CodeView text={codeText} />
+            ) : (
+              <p className="output-placeholder">染色完成后，这里会显示可复制的论坛 BBCode。</p>
+            )}
+          </div>
+        </div>
+      </main>
+
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
+
+      <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
+
+      <footer className="app-footer">
+        <p>仑质 Copyright ©2021-2026 olivos.run</p>
+      </footer>
+    </div>
   )
 }

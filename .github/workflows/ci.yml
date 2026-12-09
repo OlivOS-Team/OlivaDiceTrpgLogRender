@@ -20,6 +20,8 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:single
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
       - uses: actions/upload-artifact@v4
         with:
           name: dist
