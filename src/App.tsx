@@ -453,24 +453,25 @@ export default function App() {
         <nav className="app-nav" aria-label="主导航">
           <a className="app-nav-brand" href="#top" aria-label="青果跑团记录着色器">
             <img className="app-logo" src={logoUrl} alt="" />
-            <span className="app-nav-brand-text">着色器</span>
+            <h1 className="app-nav-brand-text">青果跑团记录着色器</h1>
           </a>
           <div className="app-nav-links">
-            <a href="https://dice.trpgwiki.com/" target="_blank" rel="noreferrer">
+            <a href="https://dice.trpgwiki.com/" target="_blank" rel="noreferrer" aria-label="主站">
               <Globe size={16} strokeWidth={1.8} aria-hidden="true" />
-              主站
+              <span className="nav-link-text">主站</span>
             </a>
-            <a href="https://forum.olivos.run/" target="_blank" rel="noreferrer">
+            <a href="https://forum.olivos.run/" target="_blank" rel="noreferrer" aria-label="论坛">
               <MessagesSquare size={16} strokeWidth={1.8} aria-hidden="true" />
-              论坛
+              <span className="nav-link-text">论坛</span>
             </a>
             <a
               href="https://github.com/OlivOS-Team/OlivaDiceTrpgLogRender"
               target="_blank"
               rel="noreferrer"
+              aria-label="仓库"
             >
               <GitBranch size={16} strokeWidth={1.8} aria-hidden="true" />
-              仓库
+              <span className="nav-link-text">仓库</span>
             </a>
             <button
               type="button"
@@ -497,13 +498,11 @@ export default function App() {
             </button>
           </div>
         </nav>
-        <div className="app-title-block">
-          <h1>青果跑团记录着色器</h1>
-        </div>
       </header>
 
       {!immersive && (
         <section className="app-controls" aria-label="控制区">
+          {remote && <RemoteStatus remaining={remaining} fileName={remote.fileName} />}
           <LogInput value={rawText} onChange={handleTextChange} />
 
           <div className="options-row" role="group" aria-label="显示选项">
@@ -525,7 +524,6 @@ export default function App() {
               {error}
             </p>
           )}
-          {remote && <RemoteStatus remaining={remaining} fileName={remote.fileName} />}
 
           <PlayerTable players={players} onChange={handlePlayerChange} />
 

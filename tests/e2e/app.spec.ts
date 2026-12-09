@@ -67,7 +67,7 @@ test('exports a Word-compatible doc', async ({ page }) => {
   await page.goto('/')
   await page.fill('#logContent', fixture('oliva'))
   await page.getByRole('button', { name: '重新染色' }).click()
-  await expect(page.getByText('大家好，开团了。')).toBeVisible()
+  await expect(page.locator('.log-preview').getByText('大家好，开团了。')).toBeVisible()
 
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: '下载 DOC' }).click()
