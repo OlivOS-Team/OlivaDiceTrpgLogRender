@@ -115,6 +115,7 @@ test('opens and closes the about dialog', async ({ page }) => {
 
   const dialog = page.getByRole('dialog', { name: '关于 青果跑团记录着色器' })
   await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText('2.0.0')
   await expect(dialog).toContainText('AGPL-3.0')
 
   await dialog.getByRole('button', { name: '关闭' }).click()

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import packageJson from '../../../package.json'
 import logoUrl from '../../assets/logo.png'
 
 interface AboutDialogProps {
@@ -45,7 +46,7 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
 
         <div className="about-body">
           <p className="about-product">OlivaDice 生态的 TRPG 日志渲染工具</p>
-          <p className="about-version">版本 0.1.0</p>
+          <p className="about-version">版本 {packageJson.version}</p>
 
           <section>
             <h3>归属</h3>
