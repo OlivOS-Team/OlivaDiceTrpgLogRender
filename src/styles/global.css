@@ -128,6 +128,7 @@ textarea {
 .app-nav-links {
   display: flex;
   margin-left: auto;
+  padding-right: 20px;
 }
 
 .app-nav-links a {
@@ -726,6 +727,10 @@ textarea {
 
   .app-nav-brand-text {
     font-size: 1rem;
+  }
+
+  .app-nav-links {
+    padding-right: 12px;
   }
 
   .app-nav-links a {
