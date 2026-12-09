@@ -19,7 +19,7 @@ export function ExportBar({
     <div className="export-bar">
       <button
         type="button"
-        className={`app-button app-button-primary${needsRender ? ' is-pulsing' : ''}`}
+        className={`app-button app-button-action${needsRender ? ' is-pulsing' : ''}`}
         onClick={onRender}
         disabled={!hasLog}
       >

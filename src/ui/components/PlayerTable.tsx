@@ -36,13 +36,18 @@ export function PlayerTable({ players, onChange }: PlayerTableProps) {
               </td>
               <td className="player-id">{id}</td>
               <td>
-                <input
-                  type="checkbox"
-                  className="player-visibility"
-                  checked={player.visibility}
-                  aria-label={`显示玩家 ${player.player}`}
-                  onChange={(event) => onChange(id, { visibility: event.target.checked })}
-                />
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    className="switch-input"
+                    checked={player.visibility}
+                    aria-label={`显示玩家 ${player.player}`}
+                    onChange={(event) => onChange(id, { visibility: event.target.checked })}
+                  />
+                  <span className="switch-track" aria-hidden="true">
+                    <span className="switch-thumb" />
+                  </span>
+                </label>
               </td>
               <td>
                 <input

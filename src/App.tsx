@@ -95,6 +95,7 @@ export default function App() {
   const [progress, setProgress] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [showBackToTop, setShowBackToTop] = useState(false)
   const [remote, setRemote] = useState<RemoteInfo | null>(null)
   const [remaining, setRemaining] = useState(Number.POSITIVE_INFINITY)
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
@@ -400,28 +401,42 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [toast])
 
+  useEffect(() => {
+    const handleScroll = () => setShowBackToTop(window.scrollY > 300)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
   return (
-    <div className={`app-shell${immersive ? ' app-immersive' : ''}`}>
+    <div id="top" className={`app-shell${immersive ? ' app-immersive' : ''}`}>
       <header className="app-header">
-        <div>
-          <h1>青果跑团记录着色器</h1>
-          <p className="app-subtitle">OlivaDice 现代化重构 · v0.1.0</p>
-        </div>
-        <nav className="app-links" aria-label="相关链接">
-          <a href="https://dice.trpgwiki.com/" target="_blank" rel="noreferrer">
-            主站
+        <nav className="app-nav" aria-label="主导航">
+          <a className="app-nav-brand" href="#top" aria-label="青果跑团记录着色器">
+            <span className="app-logo" aria-hidden="true">
+              青
+            </span>
+            <span className="app-nav-brand-text">着色器</span>
           </a>
-          <a href="https://forum.olivos.run/" target="_blank" rel="noreferrer">
-            论坛
-          </a>
-          <a
-            href="https://github.com/OlivOS-Team/OlivaDiceTrpgLogRender"
-            target="_blank"
-            rel="noreferrer"
-          >
-            仓库
-          </a>
+          <div className="app-nav-links">
+            <a href="https://dice.trpgwiki.com/" target="_blank" rel="noreferrer">
+              主站
+            </a>
+            <a href="https://forum.olivos.run/" target="_blank" rel="noreferrer">
+              论坛
+            </a>
+            <a
+              href="https://github.com/OlivOS-Team/OlivaDiceTrpgLogRender"
+              target="_blank"
+              rel="noreferrer"
+            >
+              仓库
+            </a>
+          </div>
         </nav>
+        <div className="app-title-block">
+          <h1>青果跑团记录着色器</h1>
+          <p className="app-subtitle">v1.0 by 仑质</p>
+        </div>
       </header>
 
       {!immersive && (
@@ -430,10 +445,11 @@ export default function App() {
 
           <div className="options-row" role="group" aria-label="显示选项">
             {OPTION_ITEMS.map(({ key, label }) => (
-              <label key={key} className="option-checkbox">
+              <label key={key} className="option-chip">
                 <input
                   type="checkbox"
                   checked={options[key]}
+                  aria-label={label}
                   onChange={(event) => handleOptionChange(key, event.target.checked)}
                 />
                 <span>{label}</span>
@@ -441,11 +457,6 @@ export default function App() {
             ))}
           </div>
 
-          {progress && (
-            <p className="app-status" role="status">
-              {progress}
-            </p>
-          )}
           {error && (
             <p className="app-error" role="alert">
               {error}
@@ -493,6 +504,28 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      {progress && (
+        <div className="progress-overlay" role="status" aria-live="polite">
+          <div className="progress-dialog">
+            <p className="progress-title">当前进程：</p>
+            <p className="progress-text">{progress}</p>
+            <div className="progress-bar" aria-hidden="true">
+              <div className="progress-bar-fill" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showBackToTop && (
+        <button
+          type="button"
+          className="back-to-top"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        >
+          回到顶部
+        </button>
+      )}
 
       {toast && (
         <div className="toast" role="status">
