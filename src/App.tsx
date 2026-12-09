@@ -497,7 +497,6 @@ export default function App() {
         </nav>
         <div className="app-title-block">
           <h1>青果跑团记录着色器</h1>
-          <p className="app-subtitle">v1.0 by 仑质</p>
         </div>
       </header>
 
