@@ -93,3 +93,18 @@ test('copies BBCode to the clipboard', async ({ page, context }) => {
   const clipboard = await page.evaluate(() => navigator.clipboard.readText())
   expect(clipboard).toContain('[color=#0080ff]<张三> 大家好，开团了。')
 })
+
+test('toggles between light and dark themes', async ({ page }) => {
+  await page.goto('/')
+  const html = page.locator('html')
+  const toggle = page.getByRole('button', { name: /切换到(亮色|暗色)模式/ })
+
+  const initial = (await html.getAttribute('data-theme')) ?? 'light'
+  expect(initial === 'dark' || initial === 'light').toBe(true)
+
+  await toggle.click()
+  await expect(html).toHaveAttribute('data-theme', initial === 'dark' ? 'light' : 'dark')
+
+  await toggle.click()
+  await expect(html).toHaveAttribute('data-theme', initial)
+})

@@ -46,6 +46,24 @@ const OPTION_ITEMS: Array<{ key: keyof RenderOptions; label: string }> = [
 
 const WORKER_THRESHOLD = 200_000
 
+type Theme = 'light' | 'dark'
+
+const THEME_STORAGE_KEY = 'theme'
+
+function readTheme(): Theme {
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY)
+    if (stored === 'light' || stored === 'dark') return stored
+  } catch {
+    // 隐私模式下 localStorage 可能不可用
+  }
+
+  return typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
+}
+
 interface RemoteInfo {
   fileName: string
   liveTime: number
@@ -97,6 +115,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [showBackToTop, setShowBackToTop] = useState(false)
+  const [theme, setTheme] = useState<Theme>(readTheme)
   const [remote, setRemote] = useState<RemoteInfo | null>(null)
   const [remaining, setRemaining] = useState(Number.POSITIVE_INFINITY)
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
@@ -109,6 +128,10 @@ export default function App() {
   useEffect(() => {
     optionsRef.current = options
   }, [options])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
 
   useEffect(() => {
     if (import.meta.env.MODE === 'test') return
@@ -195,6 +218,17 @@ export default function App() {
     },
     [parseText],
   )
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next)
+    } catch {
+      // 隐私模式下 localStorage 可能不可用
+    }
+  }
 
   const handleTextChange = (value: string) => {
     setRawText(value)
@@ -430,6 +464,16 @@ export default function App() {
             >
               仓库
             </a>
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? '切换到亮色模式' : '切换到暗色模式'}
+              aria-pressed={theme === 'dark'}
+              title={theme === 'dark' ? '亮色模式' : '暗色模式'}
+            >
+              {theme === 'dark' ? '☀' : '☾'}
+            </button>
           </div>
         </nav>
         <div className="app-title-block">
