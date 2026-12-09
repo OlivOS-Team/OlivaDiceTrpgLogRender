@@ -9,6 +9,7 @@ import LogWorker from './domain/log-parser/worker?worker&inline'
 import type { LogEntry, Player, RenderOptions, ViewEntry } from './domain/model'
 import { transformEntries } from './domain/transform'
 import { exportDoc } from './export/doc'
+import { renderEchoRgl } from './export/echo'
 import { exportTxt } from './export/txt'
 import { parseRemoteHash } from './remote/hash'
 import { getRemainingSeconds, loadRemoteLog } from './remote/log-loader'
@@ -158,6 +159,8 @@ export default function App() {
     () => renderBBCode(entries, players, options.viewTime),
     [entries, players, options.viewTime],
   )
+
+  const echoText = useMemo(() => renderEchoRgl(entries, players), [entries, players])
 
   const parseText = useCallback(
     (
@@ -333,7 +336,7 @@ export default function App() {
       .join('\n')
 
   const handleCopy = async () => {
-    const text = mode === 'code' ? codeText : previewText()
+    const text = mode === 'code' ? codeText : mode === 'rgl' ? echoText : previewText()
 
     try {
       await navigator.clipboard.writeText(text)
@@ -570,6 +573,15 @@ export default function App() {
               <CodeView text={codeText} />
             ) : (
               <p className="output-placeholder">染色完成后，这里会显示可复制的论坛 BBCode。</p>
+            )}
+          </div>
+          <div className={`output-view${mode === 'rgl' ? '' : ' is-hidden'}`}>
+            {entries.length > 0 ? (
+              <CodeView text={echoText} />
+            ) : (
+              <p className="output-placeholder">
+                染色完成后，这里会显示可复制的回声工坊 RGL 文本。
+              </p>
             )}
           </div>
         </div>

@@ -15,7 +15,9 @@ test('renders pasted log and switches between preview and code', async ({ page }
   await expect(preview.getByText('场外吐槽')).toHaveCount(0)
 
   await page.getByRole('tab', { name: '论坛代码' }).click()
-  await expect(page.locator('.log-code')).toContainText('[color=#0080ff]<张三> 大家好，开团了。')
+  await expect(page.locator('.output-view:not(.is-hidden) .log-code')).toContainText(
+    '[color=#0080ff]<张三> 大家好，开团了。',
+  )
 
   await page.getByRole('tab', { name: '预览染色' }).click()
   await expect(preview.getByText('大家好，开团了。')).toBeVisible()
@@ -92,6 +94,30 @@ test('copies BBCode to the clipboard', async ({ page, context }) => {
 
   const clipboard = await page.evaluate(() => navigator.clipboard.readText())
   expect(clipboard).toContain('[color=#0080ff]<张三> 大家好，开团了。')
+})
+
+test('copies echo workshop RGL text', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  await page.fill(
+    '#logContent',
+    [
+      '张三(10001) 12:00:00',
+      '大家好。',
+      '张三(10001) 12:01:00',
+      '[张三]进行技能[侦查:50]检定: 1D100=21/50 困难成功',
+    ].join('\n'),
+  )
+  await page.getByRole('button', { name: '重新染色' }).click()
+
+  await page.getByRole('tab', { name: '回声工坊' }).click()
+  const code = page.locator('.output-view:not(.is-hidden) .log-code')
+  await expect(code).toContainText('<dice>:(张三-侦查,100,50,21)')
+  await expect(code).toContainText('[张三]:[张三]进行技能[侦查:50]检定')
+
+  await page.getByRole('button', { name: '复制结果' }).click()
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText())
+  expect(clipboard).toContain('<dice>:(张三-侦查,100,50,21)')
 })
 
 test('toggles between light and dark themes', async ({ page }) => {

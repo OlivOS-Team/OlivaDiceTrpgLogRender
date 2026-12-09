@@ -3,7 +3,7 @@ import type { LogEntry, Player, RenderOptions, ViewEntry } from './model'
 // 与旧版 startRenderLog 中的正则保持一致（注意没有 g，只移除第一处匹配）。
 const CQ_PATTERN = /\[CQ:.*\]|\[mirai:.*\]|\[@\d+\]|\[[a-z]+=.*\]|\[.*\.gif\]|^{"app":.*|\[图片\]/
 
-const COMMAND_PATTERN =
+export const COMMAND_PATTERN =
   /^([.。!！](\s+)?(ra|jrrp|st|team|rav|r|ri|ti|li|sc|ww|dx|nn|pc|log|set|setcoc|hp|san|mp|coc|name|sh).*)/i
 
 /**

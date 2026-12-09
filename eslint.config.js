@@ -12,6 +12,7 @@ export default tseslint.config(
       'coverage',
       'node_modules',
       'legacy',
+      '.zcode',
       'playwright-report',
       'test-results',
     ],

@@ -1,4 +1,4 @@
-export type ViewMode = 'preview' | 'code'
+export type ViewMode = 'preview' | 'code' | 'rgl'
 
 interface ViewTabsProps {
   mode: ViewMode
@@ -25,6 +25,15 @@ export function ViewTabs({ mode, onModeChange }: ViewTabsProps) {
         onClick={() => onModeChange('code')}
       >
         论坛代码
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={mode === 'rgl'}
+        className={`view-tab${mode === 'rgl' ? ' is-active' : ''}`}
+        onClick={() => onModeChange('rgl')}
+      >
+        回声工坊
       </button>
     </div>
   )
