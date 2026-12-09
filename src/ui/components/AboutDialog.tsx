@@ -39,12 +39,12 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
           <img className="about-logo" src={logoUrl} alt="" />
           <div>
             <h2 id="about-title">关于 青果跑团记录着色器</h2>
-            <p className="about-tagline">OlivOS 生态 / 青果核心</p>
+            <p className="about-tagline">OlivaDice 生态 / 青果核心</p>
           </div>
         </header>
 
         <div className="about-body">
-          <p className="about-product">OlivOS 生态的 TRPG 日志渲染工具</p>
+          <p className="about-product">OlivaDice 生态的 TRPG 日志渲染工具</p>
           <p className="about-version">版本 0.1.0</p>
 
           <section>
