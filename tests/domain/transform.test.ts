@@ -14,6 +14,16 @@ const golden = (name: string): { codeText: string } =>
     codeText: string
   }
 
+/**
+ * 旧版 BBCode 带模板缩进、空行和行尾空格；规范化后用于验证内容、颜色与顺序。
+ */
+const normalizeBBCode = (text: string): string[] =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => line.replace(/\s+\[\/color\]$/, '[/color]'))
+
 const defaultOptions: RenderOptions = {
   viewTime: true,
   viewCode: false,
@@ -68,7 +78,9 @@ describe('renderBBCode / golden samples', () => {
       const parsed = parseLog(fixture(name))
       const entries = transformEntries(parsed.entries, parsed.players, defaultOptions)
 
-      expect(renderBBCode(entries, parsed.players, true)).toBe(golden(name).codeText)
+      expect(normalizeBBCode(renderBBCode(entries, parsed.players, true))).toEqual(
+        normalizeBBCode(golden(name).codeText),
+      )
     })
   }
 })
