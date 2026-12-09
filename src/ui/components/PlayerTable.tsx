@@ -50,13 +50,21 @@ export function PlayerTable({ players, onChange }: PlayerTableProps) {
 
             <div className="player-field player-field-color">
               <span className="player-field-label">颜色选择</span>
-              <input
-                type="color"
-                className="player-color"
-                value={player.color}
-                aria-label={`玩家颜色 ${player.player}`}
-                onChange={(event) => onChange(id, { color: event.target.value })}
-              />
+              <label className="player-color-control">
+                <input
+                  type="color"
+                  className="player-color-input"
+                  value={player.color}
+                  aria-label={`玩家颜色 ${player.player}`}
+                  onChange={(event) => onChange(id, { color: event.target.value })}
+                />
+                <span
+                  className="player-color-swatch"
+                  style={{ background: player.color }}
+                  aria-hidden="true"
+                />
+                <span className="player-color-value">{player.color.toUpperCase()}</span>
+              </label>
             </div>
           </div>
         ))}
