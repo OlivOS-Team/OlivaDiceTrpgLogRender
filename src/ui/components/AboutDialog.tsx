@@ -50,9 +50,9 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
           <section>
             <h3>归属</h3>
             <p>
-              本项目由 OlivOS-Team 维护，是独立的 OlivOS 生态工具，与 OlivOS
-              本体分开构建和发布。本项目不修改 OlivOS 源码。OlivOS 名称、图标及相关品牌归 OlivOS
-              项目及其贡献者所有。
+              本项目由 OlivOS-Team 维护，是独立的 OlivaDice 生态工具，与 OlivaDice
+              本体分开构建和发布。本项目不修改 OlivaDice 源码。OlivaDice、OlivOS
+              名称、图标及相关品牌归 OlivOS 项目及其贡献者所有。
             </p>
           </section>
 
