@@ -1,3 +1,76 @@
 # OlivaDiceTrpgLogRender
 
-青果核心 TRPG日志渲染器
+青果核心 TRPG 日志渲染器（现代化重构版）。
+
+将跑团聊天日志粘贴到页面，自动识别玩家与发言，按玩家着色，生成预览和论坛 BBCode，并支持导出 TXT / DOC。
+
+## 功能
+
+- 自动识别 6 种日志格式：赵骰、溯洄/塔、塔、PC QQ、本渲染器输出、新版 PC QQ
+- 玩家名称、玩家 ID、颜色、可见性可编辑
+- 预览视图与论坛 BBCode 视图切换
+- 行内编辑、删除单行
+- 导出原始 TXT、Word 兼容 DOC（MHTML）
+- 远程日志：URL hash `#serverIndex-fileId` 加载，CRC32 校验、剩余时间倒计时
+- 显示选项：在线图片、框架代码、场外发言、发言时间、骰指令（localStorage 记忆）
+- F9 沉浸模式、复制结果、图片灯箱
+- 大日志使用 Web Worker 解析，不阻塞界面
+
+## 浏览器基线
+
+构建产出 modern + legacy 双 bundle：
+
+- modern：Chrome 64+ / Safari 12+ / Firefox 60+
+- legacy：更老内核由 `@vitejs/plugin-legacy` + core-js 兜底
+- React 19 官方不支持更老内核，旧设备降级不保证完整可用
+
+## 开发
+
+要求 Node.js 22+。
+
+```bash
+npm install
+npm run dev
+```
+
+## 构建
+
+```bash
+npm run build        # 多文件站点 → dist/
+npm run build:single # 单文件 HTML → dist-single/index.html
+```
+
+## 测试
+
+```bash
+npm test          # Vitest 单元测试
+npm run test:e2e  # Playwright E2E（首次需 npx playwright install chromium）
+npm run golden    # 重新采集旧版黄金样本（读取 legacy/index.html）
+```
+
+## 发布
+
+GitHub Actions 在 PR / push 时执行 lint、typecheck、单元测试、构建与 E2E，并上传 `dist/` 与 `dist-single/` artifact。
+
+发布时手动将 `dist/` 上传到静态服务器；需要单文件离线版时取 `dist-single/index.html`。
+
+## 目录
+
+```
+src/domain/       解析、过滤、BBCode、颜色、CRC32、文件名
+src/remote/       远程日志加载与 hash 解析
+src/export/       TXT / DOC(MHTML) 导出
+src/ui/           React 组件与导出样式
+legacy/           旧版单文件页面（只读对照）
+tests/            fixtures、golden、单元测试、E2E
+```
+
+## 旧版对照
+
+`legacy/index.html` 复制自旧项目 `TrpgLogRender`（commit `b12218a`），仅用于黄金样本对照，不再修改。
+
+`tests/golden/` 保存旧版对六种日志格式的实际输出，重构后的解析与 BBCode 生成需与之逐字符对齐。
+
+## License
+
+AGPL-3.0，见 [LICENSE](./LICENSE)。
