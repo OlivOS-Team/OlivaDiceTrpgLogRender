@@ -71,6 +71,10 @@ tests/            fixtures、golden、单元测试、E2E
 
 `tests/golden/` 保存旧版对六种日志格式的实际输出，重构后的解析与 BBCode 生成需与之逐字符对齐。
 
+## 版权
+
+Copyright ©2021-2026 仑质 / OlivOS-Team
+
 ## License
 
 AGPL-3.0，见 [LICENSE](./LICENSE)。

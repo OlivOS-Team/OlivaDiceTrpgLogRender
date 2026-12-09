@@ -536,7 +536,7 @@ export default function App() {
       <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
 
       <footer className="app-footer">
-        <p>仑质 Copyright ©2021-2026 olivos.run</p>
+        <p>仑质 / OlivOS-Team Copyright ©2021-2026 olivos.run</p>
       </footer>
     </div>
   )
