@@ -453,7 +453,9 @@ export default function App() {
         <nav className="app-nav" aria-label="主导航">
           <a className="app-nav-brand" href="#top" aria-label="青果跑团记录着色器">
             <img className="app-logo" src={logoUrl} alt="" />
-            <h1 className="app-nav-brand-text">青果跑团记录着色器</h1>
+            <h1 className="app-nav-brand-text">
+              <span className="app-nav-brand-accent">青果</span>跑团记录着色器
+            </h1>
           </a>
           <div className="app-nav-links">
             <a href="https://dice.trpgwiki.com/" target="_blank" rel="noreferrer" aria-label="主站">

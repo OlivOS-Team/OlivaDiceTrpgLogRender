@@ -120,12 +120,18 @@ textarea {
 }
 
 .app-nav-brand-text {
+  position: relative;
+  top: 1px;
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
+  font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+}
+
+.app-nav-brand-accent {
+  color: var(--color-brand);
 }
 
 .app-nav-links {
