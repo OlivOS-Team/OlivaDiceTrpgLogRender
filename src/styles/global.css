@@ -540,6 +540,28 @@ textarea {
   margin-bottom: 10px;
 }
 
+.view-submenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.view-submenu-label {
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+:root[data-theme='dark'] .view-submenu-label {
+  color: var(--color-text-muted);
+}
+
+.view-submenu .option-chip {
+  width: auto;
+  min-width: 160px;
+}
+
 .view-tab {
   padding: 7px 18px;
   border: 2px solid var(--color-surface);

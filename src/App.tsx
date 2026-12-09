@@ -53,6 +53,7 @@ const WORKER_THRESHOLD = 200_000
 type Theme = 'light' | 'dark'
 
 const THEME_STORAGE_KEY = 'theme'
+const ECHO_VOICE_MARK_KEY = 'echo_add_voice_mark'
 
 function readTheme(): Theme {
   try {
@@ -66,6 +67,15 @@ function readTheme(): Theme {
     window.matchMedia('(prefers-color-scheme: dark)').matches
     ? 'dark'
     : 'light'
+}
+
+function readVoiceMark(): boolean {
+  try {
+    const stored = localStorage.getItem(ECHO_VOICE_MARK_KEY)
+    return stored == null ? true : Boolean(Number(stored))
+  } catch {
+    return true
+  }
 }
 
 interface RemoteInfo {
@@ -110,6 +120,7 @@ export default function App() {
   const [parsedEntries, setParsedEntries] = useState<LogEntry[]>([])
   const [entries, setEntries] = useState<ViewEntry[]>([])
   const [mode, setMode] = useState<ViewMode>('preview')
+  const [addVoiceMark, setAddVoiceMark] = useState(readVoiceMark)
   const [logName, setLogName] = useState('跑团日志')
   const [needRedecode, setNeedRedecode] = useState(true)
   const [needsRender, setNeedsRender] = useState(false)
@@ -160,7 +171,10 @@ export default function App() {
     [entries, players, options.viewTime],
   )
 
-  const echoText = useMemo(() => renderEchoRgl(entries, players), [entries, players])
+  const echoText = useMemo(
+    () => renderEchoRgl(entries, players, addVoiceMark),
+    [entries, players, addVoiceMark],
+  )
 
   const parseText = useCallback(
     (
@@ -247,6 +261,15 @@ export default function App() {
     setOptions((previous) => ({ ...previous, [key]: value }))
     localStorage.setItem(STORAGE_KEYS[key], String(Number(value)))
     setNeedsRender(true)
+  }
+
+  const handleVoiceMarkChange = (value: boolean) => {
+    setAddVoiceMark(value)
+    try {
+      localStorage.setItem(ECHO_VOICE_MARK_KEY, String(Number(value)))
+    } catch {
+      // 隐私模式下 localStorage 可能不可用
+    }
   }
 
   const handlePlayerChange = (id: string, patch: Partial<Player>) => {
@@ -552,6 +575,20 @@ export default function App() {
 
       <main className="app-output">
         <ViewTabs mode={mode} onModeChange={setMode} />
+        {mode === 'rgl' && (
+          <div className="view-submenu" role="group" aria-label="回声工坊选项">
+            <span className="view-submenu-label">回声工坊选项</span>
+            <label className="option-chip">
+              <input
+                type="checkbox"
+                checked={addVoiceMark}
+                aria-label="添加语音合成标记"
+                onChange={(event) => handleVoiceMarkChange(event.target.checked)}
+              />
+              <span>添加语音合成标记</span>
+            </label>
+          </div>
+        )}
         <div className="app-card output-panel">
           <div className={`output-view${mode === 'preview' ? '' : ' is-hidden'}`} ref={previewRef}>
             {entries.length > 0 ? (

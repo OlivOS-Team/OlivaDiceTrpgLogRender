@@ -110,13 +110,24 @@ test('copies echo workshop RGL text', async ({ page, context }) => {
   )
   await page.getByRole('button', { name: '重新染色' }).click()
 
+  const voiceMark = page.getByRole('checkbox', { name: '添加语音合成标记' })
+  await expect(voiceMark).toHaveCount(0)
+
   await page.getByRole('tab', { name: '回声工坊' }).click()
   const code = page.locator('.output-view:not(.is-hidden) .log-code')
+  await expect(voiceMark).toBeVisible()
+  await expect(voiceMark).toBeChecked()
+  await expect(code).toContainText('{*}')
   await expect(code).toContainText('<dice>:(张三-侦查,100,50,21)')
   await expect(code).toContainText('[张三]:[张三]进行技能[侦查:50]检定')
 
+  await voiceMark.uncheck()
+  await expect(code).not.toContainText('{*}')
+  await voiceMark.check()
+
   await page.getByRole('button', { name: '复制结果' }).click()
   const clipboard = await page.evaluate(() => navigator.clipboard.readText())
+  expect(clipboard).toContain('{*}')
   expect(clipboard).toContain('<dice>:(张三-侦查,100,50,21)')
 })
 

@@ -106,6 +106,7 @@ function validDice(dice: EchoDice[]): EchoDice[] {
 export function renderEchoRgl(
   entries: readonly ViewEntry[],
   players: Record<string, Player>,
+  addVoiceMark = false,
 ): string {
   const names = buildEchoNames(players)
   const lines: string[] = []
@@ -119,11 +120,12 @@ export function renderEchoRgl(
     if (COMMAND_PATTERN.test(group.lines[0] ?? '')) continue
 
     const content = escapeContent(raw)
+    const dice = validDice(parseEchoChecks(raw))
     if (content) {
-      lines.push(`[${name}]:${content}`)
+      const voiceMark = addVoiceMark && dice.length === 0 ? '{*}' : ''
+      lines.push(`[${name}]:${content}${voiceMark}`)
     }
 
-    const dice = validDice(parseEchoChecks(raw))
     if (dice.length > 0) {
       lines.push(`<dice>:${dice.map(formatDice).join(',')}`)
     }

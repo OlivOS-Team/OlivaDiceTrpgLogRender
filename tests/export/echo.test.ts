@@ -144,6 +144,24 @@ describe('renderEchoRgl', () => {
     )
   })
 
+  it('omits voice marks by default', () => {
+    expect(renderEchoRgl([entry(1, 'p1', '大家好')], players)).toBe('[张三]:大家好')
+  })
+
+  it('adds voice marks to non-check dialogue when enabled', () => {
+    expect(renderEchoRgl([entry(1, 'p1', '大家好')], players, true)).toBe('[张三]:大家好{*}')
+  })
+
+  it('does not add voice marks to check messages', () => {
+    const text = renderEchoRgl(
+      [entry(1, 'p1', '[张三]进行技能[侦查:50]检定: 1D100=21/50 困难成功')],
+      players,
+      true,
+    )
+
+    expect(text).not.toContain('{*}')
+  })
+
   it('joins multi-line messages with #', () => {
     const text = renderEchoRgl(
       [
