@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { GitBranch, Globe, MessagesSquare, Moon, Sun } from 'lucide-react'
+import { GitBranch, Globe, Info, MessagesSquare, Moon, Sun } from 'lucide-react'
 import logoUrl from './assets/logo.png'
 import { renderBBCode } from './domain/bbcode'
 import { parseLog } from './domain/log-parser'
@@ -11,6 +11,7 @@ import { exportDoc } from './export/doc'
 import { exportTxt } from './export/txt'
 import { parseRemoteHash } from './remote/hash'
 import { getRemainingSeconds, loadRemoteLog } from './remote/log-loader'
+import { AboutDialog } from './ui/components/AboutDialog'
 import { CodeView } from './ui/components/CodeView'
 import { ExportBar } from './ui/components/ExportBar'
 import { ImageLightbox } from './ui/components/ImageLightbox'
@@ -117,6 +118,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null)
   const [showBackToTop, setShowBackToTop] = useState(false)
   const [theme, setTheme] = useState<Theme>(readTheme)
+  const [aboutOpen, setAboutOpen] = useState(false)
   const [remote, setRemote] = useState<RemoteInfo | null>(null)
   const [remaining, setRemaining] = useState(Number.POSITIVE_INFINITY)
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
@@ -470,6 +472,15 @@ export default function App() {
             </a>
             <button
               type="button"
+              className="theme-toggle about-toggle"
+              onClick={() => setAboutOpen(true)}
+              aria-label="关于本项目"
+              title="关于"
+            >
+              <Info size={18} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
               className="theme-toggle"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? '切换到亮色模式' : '切换到暗色模式'}
@@ -585,9 +596,13 @@ export default function App() {
       )}
 
       <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
+      <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
 
       <footer className="app-footer">
         <p>仑质 / OlivOS-Team Copyright ©2021-2026 olivos.run</p>
+        <button type="button" className="about-link" onClick={() => setAboutOpen(true)}>
+          关于
+        </button>
       </footer>
     </div>
   )

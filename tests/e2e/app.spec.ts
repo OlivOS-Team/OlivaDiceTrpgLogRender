@@ -108,3 +108,15 @@ test('toggles between light and dark themes', async ({ page }) => {
   await toggle.click()
   await expect(html).toHaveAttribute('data-theme', initial)
 })
+
+test('opens and closes the about dialog', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '关于', exact: true }).click()
+
+  const dialog = page.getByRole('dialog', { name: '关于 青果跑团记录着色器' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText('AGPL-3.0')
+
+  await dialog.getByRole('button', { name: '关闭' }).click()
+  await expect(dialog).toBeHidden()
+})
