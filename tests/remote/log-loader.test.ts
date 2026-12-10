@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { crc32 } from '../../src/domain/crc32'
+import { parseRemoteHash } from '../../src/remote/hash'
 import { getRemainingSeconds, loadRemoteLog, REMOTE_LOAD_ERROR } from '../../src/remote/log-loader'
 
 const logText = '15:00:00 <小明>测试日志\n'
@@ -106,6 +107,25 @@ describe('loadRemoteLog', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('encodes a decoded hash file id exactly once', async () => {
+    const ref = parseRemoteHash('#2-log_%E9%97%B4%E7%AB%A0%20test_temp')
+    if (!ref) throw new Error('expected a remote log ref')
+
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(
+      responseOf({
+        code: 1,
+        content: '日志不存在',
+      }),
+    )
+
+    await expect(loadRemoteLog(ref.file, ref.serverIndex, { fetchImpl })).rejects.toThrow(
+      '日志不存在',
+    )
+    expect(String(fetchImpl.mock.calls[0][0])).toBe(
+      'https://api.dice.center/dicelogger/logReader.php?m=metaData&id=log_%E9%97%B4%E7%AB%A0%20test_temp',
+    )
   })
 
   it('fails immediately for server-side errors', async () => {
