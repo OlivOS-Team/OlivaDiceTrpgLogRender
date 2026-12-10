@@ -42,6 +42,10 @@ describe('loadRemoteLog', () => {
     })
     expect(progress[0]).toContain('[1/2]')
     expect(progress[1]).toContain('[2/2]')
+    expect(fetchImpl.mock.calls.map(([input]) => String(input))).toEqual([
+      'https://s02.trpgbot.com/s/logReader.php?m=metaData&id=abc',
+      'https://s02.trpgbot.com/s/logReader.php?m=rawData&id=abc',
+    ])
   })
 
   it('retries transient failures', async () => {

@@ -54,11 +54,11 @@ async function withTimeout<T>(
 }
 
 function metadataUrl(server: string, file: string): string {
-  return `${server}logReader.php?m=metaData&id=${encodeURIComponent(file)}&r=${Math.random()}`
+  return `${server}logReader.php?m=metaData&id=${encodeURIComponent(file)}`
 }
 
 function rawDataUrl(server: string, file: string): string {
-  return `${server}logReader.php?m=rawData&id=${encodeURIComponent(file)}&r=${Math.random()}`
+  return `${server}logReader.php?m=rawData&id=${encodeURIComponent(file)}`
 }
 
 async function fetchMeta(
