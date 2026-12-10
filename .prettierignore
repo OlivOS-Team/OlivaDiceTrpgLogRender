@@ -2,7 +2,6 @@ dist
 dist-single
 coverage
 node_modules
-legacy
 package-lock.json
 playwright-report
 test-results

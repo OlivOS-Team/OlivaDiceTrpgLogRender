@@ -61,7 +61,6 @@ npm run build:single # 单文件 HTML → dist-single/index.html
 ```bash
 npm test          # Vitest 单元测试
 npm run test:e2e  # Playwright E2E（首次需 npx playwright install chromium）
-npm run golden    # 重新采集旧版黄金样本（读取 legacy/index.html）
 ```
 
 ## 发布
@@ -77,15 +76,8 @@ src/domain/       解析、过滤、BBCode、颜色、CRC32、文件名
 src/remote/       远程日志加载与 hash 解析
 src/export/       TXT / DOC(MHTML) / 回声工坊 RGL 导出
 src/ui/           React 组件与导出样式
-legacy/           旧版单文件页面（只读对照）
-tests/            fixtures、golden、单元测试、E2E
+tests/            fixtures、单元测试、E2E
 ```
-
-## 旧版对照
-
-`legacy/index.html` 复制自旧项目 `TrpgLogRender`（commit `b12218a`），仅用于黄金样本对照，不再修改。
-
-`tests/golden/` 保存旧版对六种日志格式的实际输出，重构后的解析与 BBCode 生成需与之逐字符对齐。
 
 ## 版权
 
