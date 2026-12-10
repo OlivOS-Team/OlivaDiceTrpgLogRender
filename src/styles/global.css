@@ -26,6 +26,8 @@
   --scrollbar-track: #d3ecf8;
   --scrollbar-thumb: #5aa9c7;
   --scrollbar-thumb-hover: #006c98;
+  --page-scrollbar-thumb: rgba(255, 255, 255, 0.68);
+  --page-scrollbar-thumb-hover: #ffffff;
   --font-sans:
     'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC',
     system-ui, sans-serif;
@@ -57,6 +59,48 @@ body {
   background-image: radial-gradient(#ffffff12 1px, transparent 1px);
   background-size: 22px 22px;
   background-attachment: fixed;
+}
+
+body::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  cursor: default;
+}
+
+body::-webkit-scrollbar-track {
+  background: transparent;
+  cursor: default;
+}
+
+body::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  background-clip: padding-box;
+  cursor: default;
+  transition: background-color 0.18s ease;
+}
+
+html.is-scrolling body::-webkit-scrollbar-thumb,
+html.is-near body::-webkit-scrollbar-thumb {
+  background-color: var(--page-scrollbar-thumb);
+}
+
+html.is-scrolling body::-webkit-scrollbar-thumb:hover,
+html.is-near body::-webkit-scrollbar-thumb:hover {
+  background-color: var(--page-scrollbar-thumb-hover);
+}
+
+body::-webkit-scrollbar-thumb:active {
+  cursor: default;
+}
+
+body::-webkit-scrollbar-button {
+  display: none;
+}
+
+body::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 h1,
@@ -238,6 +282,7 @@ textarea {
 .log-textarea::-webkit-scrollbar-thumb,
 .about-dialog::-webkit-scrollbar-thumb {
   border: 1px solid var(--scrollbar-track);
+  border-radius: 0;
   background: var(--scrollbar-thumb);
   background-clip: padding-box;
   cursor: default;
@@ -1023,6 +1068,8 @@ textarea {
   --scrollbar-track: #2e3440;
   --scrollbar-thumb: #7ba3b3;
   --scrollbar-thumb-hover: #88c0d0;
+  --page-scrollbar-thumb: rgba(136, 192, 208, 0.6);
+  --page-scrollbar-thumb-hover: #88c0d0;
 }
 
 :root[data-theme='dark'] body {

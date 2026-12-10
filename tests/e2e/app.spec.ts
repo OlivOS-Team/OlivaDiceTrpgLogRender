@@ -131,6 +131,25 @@ test('copies echo workshop RGL text', async ({ page, context }) => {
   expect(clipboard).toContain('<dice>:(张三-侦查,100,50,21)')
 })
 
+test('page scrollbar reveals near the edge or while scrolling', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForTimeout(200)
+
+  const html = page.locator('html')
+  await expect(html).not.toHaveClass(/is-near/)
+  await expect(html).not.toHaveClass(/is-scrolling/)
+
+  await page.mouse.move(1270, 360)
+  await expect(html).toHaveClass(/is-near/)
+
+  await page.mouse.move(200, 360)
+  await expect(html).not.toHaveClass(/is-near/)
+
+  await page.evaluate(() => window.dispatchEvent(new Event('scroll')))
+  await expect(html).toHaveClass(/is-scrolling/)
+  await expect(html).not.toHaveClass(/is-scrolling/, { timeout: 2000 })
+})
+
 test('toggles between light and dark themes', async ({ page }) => {
   await page.goto('/')
   const html = page.locator('html')

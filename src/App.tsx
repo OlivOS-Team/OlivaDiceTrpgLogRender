@@ -150,6 +150,38 @@ export default function App() {
   }, [theme])
 
   useEffect(() => {
+    const root = document.documentElement
+    let hideTimer: number | undefined
+
+    const showWhileScrolling = () => {
+      root.classList.add('is-scrolling')
+      if (hideTimer !== undefined) window.clearTimeout(hideTimer)
+      hideTimer = window.setTimeout(() => {
+        root.classList.remove('is-scrolling')
+        hideTimer = undefined
+      }, 700)
+    }
+
+    const handleMouseMove = (event: MouseEvent) => {
+      root.classList.toggle('is-near', window.innerWidth - event.clientX <= 36)
+    }
+
+    const handleMouseLeave = () => root.classList.remove('is-near')
+
+    window.addEventListener('scroll', showWhileScrolling, { passive: true })
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
+    document.addEventListener('mouseleave', handleMouseLeave)
+
+    return () => {
+      window.removeEventListener('scroll', showWhileScrolling)
+      window.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('mouseleave', handleMouseLeave)
+      if (hideTimer !== undefined) window.clearTimeout(hideTimer)
+      root.classList.remove('is-scrolling', 'is-near')
+    }
+  }, [])
+
+  useEffect(() => {
     if (import.meta.env.MODE === 'test') return
 
     let worker: Worker
