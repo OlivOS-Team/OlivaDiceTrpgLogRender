@@ -602,11 +602,18 @@ textarea {
 }
 
 .export-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+  width: 100%;
+  max-width: 790px;
+  margin: 0 auto;
   padding: 8px 0 4px;
+}
+
+.export-bar .app-button {
+  width: 100%;
+  min-width: 0;
 }
 
 .app-button {
@@ -991,6 +998,14 @@ textarea {
     min-width: 110px;
   }
 
+  .export-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .export-bar .app-button {
+    padding-inline: 12px;
+  }
+
   .output-panel {
     padding: 12px;
   }
@@ -1156,18 +1171,18 @@ textarea {
   color: #ffffff;
 }
 
-/* 输出区保持浅色“纸张”，避免深色玩家颜色在暗背景上不可读 */
+/* 暗色输出区 */
 :root[data-theme='dark'] .output-panel {
-  background: #f7fcff;
+  background: var(--color-surface);
 }
 
 :root[data-theme='dark'] .log-code {
-  background: #eef8fd;
-  color: #0f3040;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
 }
 
 :root[data-theme='dark'] .output-placeholder {
-  color: #4f8299;
+  color: var(--color-text-muted);
 }
 
 .about-overlay {

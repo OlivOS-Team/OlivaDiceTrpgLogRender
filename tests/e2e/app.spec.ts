@@ -165,6 +165,29 @@ test('toggles between light and dark themes', async ({ page }) => {
   await expect(html).toHaveAttribute('data-theme', initial)
 })
 
+test('dark preview uses a dark surface and export buttons align', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.goto('/')
+
+  const html = page.locator('html')
+  if ((await html.getAttribute('data-theme')) !== 'dark') {
+    await page.getByRole('button', { name: /切换到(亮色|暗色)模式/ }).click()
+  }
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+
+  const background = await page
+    .locator('.output-panel')
+    .evaluate((element) => getComputedStyle(element).backgroundColor)
+  expect(background).not.toBe('rgb(247, 252, 255)')
+  expect(background).not.toBe('rgb(255, 255, 255)')
+
+  const widths = await page
+    .locator('.export-bar .app-button')
+    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width))
+  expect(widths).toHaveLength(4)
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1)
+})
+
 test('opens and closes the about dialog', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '关于', exact: true }).click()
