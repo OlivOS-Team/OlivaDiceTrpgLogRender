@@ -53,12 +53,21 @@ export const PreviewList = memo(function PreviewList({
               删除本行
             </button>
             {viewTime && (
-              <span className="log-time" style={{ color: entry.noTime ? '#fff' : 'silver' }}>
+              <span
+                className="log-time"
+                style={{
+                  color: entry.noTime ? undefined : 'silver',
+                  visibility: entry.noTime ? 'hidden' : undefined,
+                }}
+              >
                 {entry.time ?? ''}
               </span>
             )}
             <span className={`log-content${isFieldOut ? ' log-ob' : ''}`}>
-              <span className="log-name" style={{ color: entry.noTime ? '#fff' : undefined }}>
+              <span
+                className="log-name"
+                style={{ visibility: entry.noTime ? 'hidden' : undefined }}
+              >
                 {`<${player.player}>`}
               </span>
               {viewImage ? (

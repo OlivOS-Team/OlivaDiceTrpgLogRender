@@ -96,6 +96,8 @@ test('exports a Word-compatible doc', async ({ page }) => {
 
   expect(content).toContain('Mime-Version: 1.0')
   expect(content).toContain('张三')
+  expect(content).not.toMatch(/color:\s*(#fff(?:fff)?|white)\b/i)
+  expect(content).toMatch(/visibility:\s*hidden/i)
 })
 
 test('copies BBCode to the clipboard', async ({ page, context }) => {
