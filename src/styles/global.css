@@ -731,33 +731,30 @@ textarea {
   line-height: 1.7;
 }
 
-.log-row {
+.log-row:hover,
+.log-row:focus-within {
   position: relative;
   padding-right: 5.5em;
-  margin: 2px 0;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 29px;
 }
 
 .log-delete {
   position: absolute;
   top: 0;
   right: 0;
+  z-index: 1;
+  display: none;
   padding: 1px 8px;
   border: 0;
   border-radius: 0;
   background: var(--color-danger);
   color: var(--color-text-inverse);
   font-size: 0.75rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
 }
 
 .log-row:hover .log-delete,
+.log-row:focus-within .log-delete,
 .log-delete:focus {
-  opacity: 1;
-  pointer-events: auto;
+  display: block;
 }
 
 .log-time {
@@ -1010,7 +1007,8 @@ textarea {
     padding: 12px;
   }
 
-  .log-row {
+  .log-row:hover,
+  .log-row:focus-within {
     padding-right: 1.6em;
   }
 
@@ -1021,8 +1019,6 @@ textarea {
     padding: 0 5px;
     font-size: 0;
     line-height: 1.4;
-    opacity: 0.45;
-    pointer-events: auto;
   }
 
   .log-delete::after {
@@ -1039,13 +1035,6 @@ textarea {
   .option-chip span {
     padding: 7px 2px;
     font-size: 0.72rem;
-  }
-}
-
-@media (hover: none) {
-  .log-delete {
-    opacity: 0.65;
-    pointer-events: auto;
   }
 }
 

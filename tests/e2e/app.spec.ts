@@ -13,11 +13,13 @@ test('renders pasted log and switches between preview and code', async ({ page }
   const preview = page.locator('.log-preview')
   await expect(preview.getByText('大家好，开团了。')).toBeVisible()
   await expect(preview.getByText('场外吐槽')).toHaveCount(0)
+  await expect(page.locator('.log-code')).toHaveCount(0)
 
   await page.getByRole('tab', { name: '论坛代码' }).click()
   await expect(page.locator('.output-view:not(.is-hidden) .log-code')).toContainText(
     '[color=#0080ff]<张三> 大家好，开团了。',
   )
+  await expect(page.locator('.log-code')).toHaveCount(1)
 
   await page.getByRole('tab', { name: '预览染色' }).click()
   await expect(preview.getByText('大家好，开团了。')).toBeVisible()
@@ -39,6 +41,19 @@ test('option switches and player visibility affect the preview', async ({ page }
 
   await page.getByLabel('显示玩家 张三').uncheck()
   await expect(page.locator('.log-row').filter({ hasText: '<张三>' }).first()).toBeHidden()
+})
+
+test('hovers a row and deletes it', async ({ page }) => {
+  await page.goto('/')
+  await page.fill('#logContent', fixture('oliva'))
+  await page.getByRole('button', { name: '重新染色' }).click()
+
+  const preview = page.locator('.log-preview')
+  const row = preview.locator('.log-row').filter({ hasText: '大家好，开团了。' }).first()
+
+  await row.hover()
+  await row.getByRole('button', { name: '删除本行' }).click()
+  await expect(preview.getByText('大家好，开团了。')).toHaveCount(0)
 })
 
 test('F9 toggles immersive mode', async ({ page }) => {

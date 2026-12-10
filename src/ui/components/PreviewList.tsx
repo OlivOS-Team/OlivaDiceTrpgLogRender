@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import { memo, type MouseEvent } from 'react'
 import type { Player, ViewEntry } from '../../domain/model'
 
 interface PreviewListProps {
@@ -11,7 +11,7 @@ interface PreviewListProps {
   onImageClick: (src: string) => void
 }
 
-export function PreviewList({
+export const PreviewList = memo(function PreviewList({
   entries,
   players,
   viewTime,
@@ -83,4 +83,4 @@ export function PreviewList({
       })}
     </div>
   )
-}
+})

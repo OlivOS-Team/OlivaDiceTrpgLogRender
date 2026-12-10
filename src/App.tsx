@@ -12,7 +12,7 @@ import { exportDoc } from './export/doc'
 import { renderEchoRgl } from './export/echo'
 import { exportTxt } from './export/txt'
 import { parseRemoteHash } from './remote/hash'
-import { getRemainingSeconds, loadRemoteLog } from './remote/log-loader'
+import { loadRemoteLog } from './remote/log-loader'
 import { AboutDialog } from './ui/components/AboutDialog'
 import { CodeView } from './ui/components/CodeView'
 import { ExportBar } from './ui/components/ExportBar'
@@ -133,7 +133,6 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(readTheme)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [remote, setRemote] = useState<RemoteInfo | null>(null)
-  const [remaining, setRemaining] = useState(Number.POSITIVE_INFINITY)
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
 
   const previewRef = useRef<HTMLDivElement>(null)
@@ -152,21 +151,39 @@ export default function App() {
   useEffect(() => {
     const root = document.documentElement
     let hideTimer: number | undefined
+    let scrollFrame = 0
+    let mouseFrame = 0
+    let near = false
 
     const showWhileScrolling = () => {
-      root.classList.add('is-scrolling')
-      if (hideTimer !== undefined) window.clearTimeout(hideTimer)
-      hideTimer = window.setTimeout(() => {
-        root.classList.remove('is-scrolling')
-        hideTimer = undefined
-      }, 700)
+      if (scrollFrame !== 0) return
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0
+        root.classList.add('is-scrolling')
+        if (hideTimer !== undefined) window.clearTimeout(hideTimer)
+        hideTimer = window.setTimeout(() => {
+          root.classList.remove('is-scrolling')
+          hideTimer = undefined
+        }, 700)
+      })
     }
 
     const handleMouseMove = (event: MouseEvent) => {
-      root.classList.toggle('is-near', window.innerWidth - event.clientX <= 36)
+      if (mouseFrame !== 0) return
+      const x = event.clientX
+      mouseFrame = window.requestAnimationFrame(() => {
+        mouseFrame = 0
+        const next = window.innerWidth - x <= 36
+        if (next === near) return
+        near = next
+        root.classList.toggle('is-near', next)
+      })
     }
 
-    const handleMouseLeave = () => root.classList.remove('is-near')
+    const handleMouseLeave = () => {
+      near = false
+      root.classList.remove('is-near')
+    }
 
     window.addEventListener('scroll', showWhileScrolling, { passive: true })
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
@@ -176,6 +193,8 @@ export default function App() {
       window.removeEventListener('scroll', showWhileScrolling)
       window.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseleave', handleMouseLeave)
+      if (scrollFrame !== 0) window.cancelAnimationFrame(scrollFrame)
+      if (mouseFrame !== 0) window.cancelAnimationFrame(mouseFrame)
       if (hideTimer !== undefined) window.clearTimeout(hideTimer)
       root.classList.remove('is-scrolling', 'is-near')
     }
@@ -199,13 +218,13 @@ export default function App() {
   }, [])
 
   const codeText = useMemo(
-    () => renderBBCode(entries, players, options.viewTime),
-    [entries, players, options.viewTime],
+    () => (mode === 'code' ? renderBBCode(entries, players, options.viewTime) : ''),
+    [mode, entries, players, options.viewTime],
   )
 
   const echoText = useMemo(
-    () => renderEchoRgl(entries, players, addVoiceMark),
-    [entries, players, addVoiceMark],
+    () => (mode === 'rgl' ? renderEchoRgl(entries, players, addVoiceMark) : ''),
+    [mode, entries, players, addVoiceMark],
   )
 
   const parseText = useCallback(
@@ -342,17 +361,17 @@ export default function App() {
     }, 20)
   }
 
-  const handleEditEntry = (index: number, content: string) => {
+  const handleEditEntry = useCallback((index: number, content: string) => {
     setEntries((previous) =>
       previous.map((entry, entryIndex) => (entryIndex === index ? { ...entry, content } : entry)),
     )
     setEdited(true)
-  }
+  }, [])
 
-  const handleDeleteEntry = (index: number) => {
+  const handleDeleteEntry = useCallback((index: number) => {
     setEntries((previous) => previous.filter((_, entryIndex) => entryIndex !== index))
     setEdited(true)
-  }
+  }, [])
 
   const handleExportTxt = () => {
     if (!rawText || !confirmBrowserDownload()) return
@@ -433,11 +452,6 @@ export default function App() {
           liveTime: log.liveTime,
           createTime: log.createTime,
         })
-        setRemaining(
-          log.liveTime > 0
-            ? getRemainingSeconds(log.liveTime, log.createTime, Math.floor(Date.now() / 1000))
-            : Number.POSITIVE_INFINITY,
-        )
         applyLog(log.text, optionsRef.current)
           .then(() => {
             if (!cancelled) setProgress(null)
@@ -471,18 +485,6 @@ export default function App() {
   }, [applyLog])
 
   useEffect(() => {
-    if (!remote || remote.liveTime <= 0) return
-
-    const timer = window.setInterval(() => {
-      setRemaining(
-        getRemainingSeconds(remote.liveTime, remote.createTime, Math.floor(Date.now() / 1000)),
-      )
-    }, 1000)
-
-    return () => window.clearInterval(timer)
-  }, [remote])
-
-  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'F9') {
         event.preventDefault()
@@ -501,7 +503,15 @@ export default function App() {
   }, [toast])
 
   useEffect(() => {
-    const handleScroll = () => setShowBackToTop(window.scrollY > 300)
+    let visible = false
+
+    const handleScroll = () => {
+      const next = window.scrollY > 300
+      if (next === visible) return
+      visible = next
+      setShowBackToTop(next)
+    }
+
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
@@ -569,7 +579,13 @@ export default function App() {
 
       {!immersive && (
         <section className="app-controls" aria-label="控制区">
-          {remote && <RemoteStatus remaining={remaining} fileName={remote.fileName} />}
+          {remote && (
+            <RemoteStatus
+              liveTime={remote.liveTime}
+              createTime={remote.createTime}
+              fileName={remote.fileName}
+            />
+          )}
           <LogInput value={rawText} onChange={handleTextChange} />
 
           <div className="options-row" role="group" aria-label="显示选项">
@@ -636,22 +652,26 @@ export default function App() {
               <p className="output-placeholder">粘贴日志并点击“重新染色”后，这里会显示预览。</p>
             )}
           </div>
-          <div className={`output-view${mode === 'code' ? '' : ' is-hidden'}`}>
-            {entries.length > 0 ? (
-              <CodeView text={codeText} />
-            ) : (
-              <p className="output-placeholder">染色完成后，这里会显示可复制的论坛 BBCode。</p>
-            )}
-          </div>
-          <div className={`output-view${mode === 'rgl' ? '' : ' is-hidden'}`}>
-            {entries.length > 0 ? (
-              <CodeView text={echoText} />
-            ) : (
-              <p className="output-placeholder">
-                染色完成后，这里会显示可复制的回声工坊 RGL 文本。
-              </p>
-            )}
-          </div>
+          {mode === 'code' && (
+            <div className="output-view">
+              {entries.length > 0 ? (
+                <CodeView text={codeText} />
+              ) : (
+                <p className="output-placeholder">染色完成后，这里会显示可复制的论坛 BBCode。</p>
+              )}
+            </div>
+          )}
+          {mode === 'rgl' && (
+            <div className="output-view">
+              {entries.length > 0 ? (
+                <CodeView text={echoText} />
+              ) : (
+                <p className="output-placeholder">
+                  染色完成后，这里会显示可复制的回声工坊 RGL 文本。
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </main>
 

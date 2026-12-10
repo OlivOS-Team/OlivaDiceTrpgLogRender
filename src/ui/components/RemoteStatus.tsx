@@ -1,10 +1,29 @@
+import { useEffect, useState } from 'react'
+import { getRemainingSeconds } from '../../remote/log-loader'
+
 interface RemoteStatusProps {
-  remaining: number
+  liveTime: number
+  createTime: number
   fileName: string
 }
 
-export function RemoteStatus({ remaining, fileName }: RemoteStatusProps) {
-  if (!Number.isFinite(remaining)) return null
+function remainingFor(liveTime: number, createTime: number): number {
+  return getRemainingSeconds(liveTime, createTime, Math.floor(Date.now() / 1000))
+}
+
+export function RemoteStatus({ liveTime, createTime, fileName }: RemoteStatusProps) {
+  const [remaining, setRemaining] = useState(() => remainingFor(liveTime, createTime))
+
+  useEffect(() => {
+    if (liveTime <= 0) return
+
+    const update = () => setRemaining(remainingFor(liveTime, createTime))
+    update()
+    const timer = window.setInterval(update, 1000)
+    return () => window.clearInterval(timer)
+  }, [liveTime, createTime])
+
+  if (liveTime <= 0 || !Number.isFinite(remaining)) return null
 
   if (remaining <= 0) {
     return (
