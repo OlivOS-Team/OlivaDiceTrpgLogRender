@@ -242,6 +242,36 @@ textarea {
   padding: 12px;
 }
 
+.log-input-collapsed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+
+.log-input-summary {
+  color: var(--color-brand-dark);
+  font-size: 0.9rem;
+}
+
+.log-input-edit {
+  min-width: 0;
+  padding: 8px 16px;
+}
+
+.log-input-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.log-input-actions .app-button {
+  min-width: 0;
+  padding: 6px 14px;
+}
+
 .log-textarea {
   display: block;
   width: 100%;
@@ -733,7 +763,6 @@ textarea {
 
 .log-row:hover,
 .log-row:focus-within {
-  position: relative;
   padding-right: 5.5em;
 }
 

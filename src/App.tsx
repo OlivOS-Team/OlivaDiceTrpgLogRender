@@ -17,12 +17,13 @@ import { AboutDialog } from './ui/components/AboutDialog'
 import { CodeView } from './ui/components/CodeView'
 import { ExportBar } from './ui/components/ExportBar'
 import { ImageLightbox } from './ui/components/ImageLightbox'
-import { LogInput } from './ui/components/LogInput'
+import { LARGE_LOG_THRESHOLD, LogInput } from './ui/components/LogInput'
 import { PlayerTable } from './ui/components/PlayerTable'
 import { PreviewList } from './ui/components/PreviewList'
 import { RemoteStatus } from './ui/components/RemoteStatus'
 import { ViewTabs, type ViewMode } from './ui/components/ViewTabs'
 import { DOC_STYLES } from './ui/docStyles'
+import { buildPreviewElement } from './ui/previewDom'
 
 const STORAGE_KEYS: Record<keyof RenderOptions, string> = {
   viewTime: 'visibility_TIME',
@@ -134,8 +135,9 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [remote, setRemote] = useState<RemoteInfo | null>(null)
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
+  const [layoutVersion, setLayoutVersion] = useState(0)
+  const [inputEpoch, setInputEpoch] = useState(0)
 
-  const previewRef = useRef<HTMLDivElement>(null)
   const optionsRef = useRef(options)
   const workerRef = useRef<Worker | null>(null)
   const parseRequestIdRef = useRef(0)
@@ -323,6 +325,10 @@ export default function App() {
     }
   }
 
+  const handleLogLayoutChange = useCallback(() => {
+    setLayoutVersion((value) => value + 1)
+  }, [])
+
   const handlePlayerChange = (id: string, patch: Partial<Player>) => {
     setPlayers((previous) => ({ ...previous, [id]: { ...previous[id], ...patch } }))
     setNeedsRender(true)
@@ -352,6 +358,9 @@ export default function App() {
 
           setMode('preview')
           setNeedsRender(false)
+          if (rawText.length > LARGE_LOG_THRESHOLD) {
+            setInputEpoch((value) => value + 1)
+          }
         } catch (renderError) {
           setError(renderError instanceof Error ? renderError.message : String(renderError))
         } finally {
@@ -379,14 +388,15 @@ export default function App() {
   }
 
   const handleExportDoc = async () => {
-    if (!previewRef.current) {
+    if (entries.length === 0) {
       setError('请先完成染色')
       return
     }
     if (!confirmBrowserDownload()) return
 
     try {
-      const result = await exportDoc(previewRef.current, logName, DOC_STYLES)
+      const element = buildPreviewElement(entries, players, options)
+      const result = await exportDoc(element, logName, DOC_STYLES)
       setToast(
         result.skippedImages > 0
           ? `已导出，但 ${result.skippedImages} 张图片因跨域无法嵌入`
@@ -586,7 +596,12 @@ export default function App() {
               fileName={remote.fileName}
             />
           )}
-          <LogInput value={rawText} onChange={handleTextChange} />
+          <LogInput
+            key={`${remote?.fileName ?? 'local'}-${inputEpoch}`}
+            value={rawText}
+            onChange={handleTextChange}
+            onLayoutChange={handleLogLayoutChange}
+          />
 
           <div className="options-row" role="group" aria-label="显示选项">
             {OPTION_ITEMS.map(({ key, label }) => (
@@ -637,13 +652,16 @@ export default function App() {
           </div>
         )}
         <div className="app-card output-panel">
-          <div className={`output-view${mode === 'preview' ? '' : ' is-hidden'}`} ref={previewRef}>
+          <div className={`output-view${mode === 'preview' ? '' : ' is-hidden'}`}>
             {entries.length > 0 ? (
               <PreviewList
                 entries={entries}
                 players={players}
                 viewTime={options.viewTime}
                 viewImage={options.viewImage}
+                active={mode === 'preview'}
+                layoutVersion={layoutVersion}
+                immersive={immersive}
                 onEdit={handleEditEntry}
                 onDelete={handleDeleteEntry}
                 onImageClick={setLightboxSrc}
