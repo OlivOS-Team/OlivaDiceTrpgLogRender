@@ -128,6 +128,7 @@ export default function App() {
   const [edited, setEdited] = useState(false)
   const [immersive, setImmersive] = useState(false)
   const [progress, setProgress] = useState<string | null>(null)
+  const [progressPercent, setProgressPercent] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [showBackToTop, setShowBackToTop] = useState(false)
@@ -341,6 +342,7 @@ export default function App() {
 
     setEdited(false)
     setProgress('正在进行染色计算中...')
+    setProgressPercent(null)
     setError(null)
 
     window.setTimeout(() => {
@@ -365,6 +367,7 @@ export default function App() {
           setError(renderError instanceof Error ? renderError.message : String(renderError))
         } finally {
           setProgress(null)
+          setProgressPercent(null)
         }
       })()
     }, 20)
@@ -445,11 +448,15 @@ export default function App() {
 
       setError(null)
       setProgress('[1/2]正在搜索文件，请稍后....')
+      setProgressPercent(null)
 
       try {
         const log = await loadRemoteLog(remoteRef.file, remoteRef.serverIndex, {
-          onProgress: (message) => {
-            if (!cancelled) setProgress(message)
+          onProgress: (message, percent) => {
+            if (!cancelled) {
+              setProgress(message)
+              setProgressPercent(percent ?? null)
+            }
           },
         })
 
@@ -464,18 +471,23 @@ export default function App() {
         })
         applyLog(log.text, optionsRef.current)
           .then(() => {
-            if (!cancelled) setProgress(null)
+            if (!cancelled) {
+              setProgress(null)
+              setProgressPercent(null)
+            }
           })
           .catch((parseError: unknown) => {
             if (!cancelled) {
               setError(parseError instanceof Error ? parseError.message : String(parseError))
               setProgress(null)
+              setProgressPercent(null)
             }
           })
       } catch (loadError) {
         if (!cancelled) {
           setError(loadError instanceof Error ? loadError.message : String(loadError))
           setProgress(null)
+          setProgressPercent(null)
         }
       }
     }
@@ -697,9 +709,21 @@ export default function App() {
         <div className="progress-overlay" role="status" aria-live="polite">
           <div className="progress-dialog">
             <p className="progress-title">当前进程：</p>
-            <p className="progress-text">{progress}</p>
-            <div className="progress-bar" aria-hidden="true">
-              <div className="progress-bar-fill" />
+            <p className="progress-text">
+              {progress}
+              {progressPercent !== null && ` ${Math.round(progressPercent)}%`}
+            </p>
+            <div
+              className={`progress-bar${progressPercent !== null ? ' is-determinate' : ''}`}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progressPercent !== null ? Math.round(progressPercent) : undefined}
+            >
+              <div
+                className="progress-bar-fill"
+                style={progressPercent !== null ? { width: `${progressPercent}%` } : undefined}
+              />
             </div>
           </div>
         </div>

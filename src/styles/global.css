@@ -925,6 +925,11 @@ textarea {
   animation: progress-slide 1.2s ease-in-out infinite;
 }
 
+.progress-bar.is-determinate .progress-bar-fill {
+  animation: none;
+  transition: width 0.15s linear;
+}
+
 @keyframes progress-slide {
   0% {
     transform: translateX(-100%);

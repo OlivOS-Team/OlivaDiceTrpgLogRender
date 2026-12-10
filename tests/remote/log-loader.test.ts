@@ -49,6 +49,45 @@ describe('loadRemoteLog', () => {
     ])
   })
 
+  it('reports download progress while streaming the response body', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('a'))
+        controller.enqueue(new TextEncoder().encode('b'))
+        controller.close()
+      },
+    })
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        responseOf({
+          code: 0,
+          crc32: crc32('ab'),
+          size: 2,
+          fileName: 'ab.txt',
+          createTime: 0,
+          live: 0,
+        }),
+      )
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        body,
+      } as unknown as Response)
+
+    const percents: number[] = []
+    const result = await loadRemoteLog('abc', 2, {
+      fetchImpl,
+      onProgress: (_message, percent) => {
+        if (percent !== null && percent !== undefined) percents.push(percent)
+      },
+    })
+
+    expect(result.text).toBe('ab')
+    expect(percents).toContain(50)
+    expect(percents).toContain(100)
+  })
+
   it('retries transient failures', async () => {
     const fetchImpl = vi
       .fn<typeof fetch>()

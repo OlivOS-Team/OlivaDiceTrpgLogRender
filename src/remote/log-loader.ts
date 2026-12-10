@@ -31,7 +31,7 @@ export interface LogLoaderOptions {
   servers?: readonly string[]
   fetchImpl?: typeof fetch
   sleep?: (ms: number) => Promise<void>
-  onProgress?: (message: string) => void
+  onProgress?: (message: string, percent?: number | null) => void
   maxAttempts?: number
   retryDelayMs?: number
   requestTimeoutMs?: number
@@ -93,8 +93,11 @@ async function fetchRaw(
   server: string,
   file: string,
   fetchImpl: typeof fetch,
+  onProgress?: (message: string, percent?: number | null) => void,
 ): Promise<string> {
   const url = meta.redirectDownloadUrl ?? rawDataUrl(server, file)
+  const total = meta.size ?? 0
+  const message = '[2/2]发现LOG，正在下载文件...'
   const timeoutMs = Math.max(10_000, Math.ceil((meta.size ?? 0) / 1024 / 64) * 1000)
   const text = await withTimeout(timeoutMs, async (signal) => {
     const response = await fetchImpl(url, { signal })
@@ -103,7 +106,41 @@ async function fetchRaw(
       throw new Error(`download HTTP ${response.status}`)
     }
 
-    return response.text()
+    if (!response.body) {
+      onProgress?.(message, total > 0 ? 0 : null)
+      return response.text()
+    }
+
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    const chunks: string[] = []
+    let received = 0
+    let lastPercent = -1
+
+    onProgress?.(message, total > 0 ? 0 : null)
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+
+        received += value.byteLength
+        chunks.push(decoder.decode(value, { stream: true }))
+
+        if (total > 0) {
+          const percent = Math.min(100, (received / total) * 100)
+          if (Math.floor(percent) > lastPercent) {
+            lastPercent = Math.floor(percent)
+            onProgress?.(message, percent)
+          }
+        }
+      }
+
+      chunks.push(decoder.decode())
+      return chunks.join('')
+    } finally {
+      reader.releaseLock()
+    }
   })
 
   if (text === '') {
@@ -140,11 +177,10 @@ export async function loadRemoteLog(
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      options.onProgress?.('[1/2]正在搜索文件，请稍后....')
+      options.onProgress?.('[1/2]正在搜索文件，请稍后....', null)
       const meta = await fetchMeta(server, file, fetchImpl, requestTimeoutMs)
 
-      options.onProgress?.('[2/2]发现LOG，正在下载文件...')
-      const text = await fetchRaw(meta, server, file, fetchImpl)
+      const text = await fetchRaw(meta, server, file, fetchImpl, options.onProgress)
 
       return {
         text,
@@ -161,7 +197,7 @@ export async function loadRemoteLog(
         throw new Error(REMOTE_LOAD_ERROR, { cause: error })
       }
 
-      options.onProgress?.(`Trying again...请等待 :${attempt}/${maxAttempts}`)
+      options.onProgress?.(`Trying again...请等待 :${attempt}/${maxAttempts}`, null)
       await sleep(retryDelayMs)
     }
   }
