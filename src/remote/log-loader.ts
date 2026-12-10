@@ -39,17 +39,18 @@ export interface LogLoaderOptions {
 
 class PermanentRemoteError extends Error {}
 
-function fetchWithTimeout(
-  fetchImpl: typeof fetch,
-  url: string,
+async function withTimeout<T>(
   timeoutMs: number,
-): Promise<Response> {
+  task: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
 
-  return fetchImpl(url, { signal: controller.signal }).finally(() => {
+  try {
+    return await task(controller.signal)
+  } finally {
     clearTimeout(timer)
-  })
+  }
 }
 
 function metadataUrl(server: string, file: string): string {
@@ -66,13 +67,15 @@ async function fetchMeta(
   fetchImpl: typeof fetch,
   timeoutMs: number,
 ): Promise<RemoteMeta> {
-  const response = await fetchWithTimeout(fetchImpl, metadataUrl(server, file), timeoutMs)
+  const data = await withTimeout(timeoutMs, async (signal) => {
+    const response = await fetchImpl(metadataUrl(server, file), { signal })
 
-  if (!response.ok) {
-    throw new Error(`metadata HTTP ${response.status}`)
-  }
+    if (!response.ok) {
+      throw new Error(`metadata HTTP ${response.status}`)
+    }
 
-  const data = (await response.json()) as RemoteMeta | null
+    return (await response.json()) as RemoteMeta | null
+  })
 
   if (!data) {
     throw new Error('empty metadata')
@@ -93,13 +96,15 @@ async function fetchRaw(
 ): Promise<string> {
   const url = meta.redirectDownloadUrl ?? rawDataUrl(server, file)
   const timeoutMs = Math.max(10_000, Math.ceil((meta.size ?? 0) / 1024 / 64) * 1000)
-  const response = await fetchWithTimeout(fetchImpl, url, timeoutMs)
+  const text = await withTimeout(timeoutMs, async (signal) => {
+    const response = await fetchImpl(url, { signal })
 
-  if (!response.ok) {
-    throw new Error(`download HTTP ${response.status}`)
-  }
+    if (!response.ok) {
+      throw new Error(`download HTTP ${response.status}`)
+    }
 
-  const text = await response.text()
+    return response.text()
+  })
 
   if (text === '') {
     throw new Error('empty log')

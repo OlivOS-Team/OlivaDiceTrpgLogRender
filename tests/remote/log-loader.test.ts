@@ -71,6 +71,39 @@ describe('loadRemoteLog', () => {
     expect(result.text).toBe(logText)
   })
 
+  it('times out while reading the response body', async () => {
+    vi.useFakeTimers()
+    try {
+      const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async (_input, init) => {
+        const signal = init?.signal
+
+        return {
+          ok: true,
+          status: 200,
+          json: () =>
+            new Promise((_, reject) => {
+              signal?.addEventListener('abort', () => reject(new Error('aborted')))
+            }),
+        } as unknown as Response
+      })
+
+      const sleep = vi.fn(async () => undefined)
+      const promise = loadRemoteLog('abc', 0, {
+        fetchImpl,
+        sleep,
+        maxAttempts: 1,
+        requestTimeoutMs: 100,
+      })
+      const assertion = expect(promise).rejects.toThrow(REMOTE_LOAD_ERROR)
+
+      await vi.advanceTimersByTimeAsync(100)
+      await assertion
+      expect(sleep).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('fails immediately for server-side errors', async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(
       responseOf({
