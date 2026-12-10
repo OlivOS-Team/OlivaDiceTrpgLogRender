@@ -29,7 +29,7 @@ describe('loadRemoteLog', () => {
       .mockResolvedValueOnce(responseOf(null, logText))
 
     const progress: string[] = []
-    const result = await loadRemoteLog('abc', 0, {
+    const result = await loadRemoteLog('abc', 2, {
       fetchImpl,
       onProgress: (message) => progress.push(message),
     })
@@ -43,8 +43,8 @@ describe('loadRemoteLog', () => {
     expect(progress[0]).toContain('[1/2]')
     expect(progress[1]).toContain('[2/2]')
     expect(fetchImpl.mock.calls.map(([input]) => String(input))).toEqual([
-      'https://s02.trpgbot.com/s/logReader.php?m=metaData&id=abc',
-      'https://s02.trpgbot.com/s/logReader.php?m=rawData&id=abc',
+      'https://api.dice.center/dicelogger/logReader.php?m=metaData&id=abc',
+      'https://api.dice.center/dicelogger/logReader.php?m=rawData&id=abc',
     ])
   })
 
@@ -65,7 +65,7 @@ describe('loadRemoteLog', () => {
       .mockResolvedValueOnce(responseOf(null, logText))
 
     const sleep = vi.fn(async () => undefined)
-    const result = await loadRemoteLog('abc', 0, {
+    const result = await loadRemoteLog('abc', 2, {
       fetchImpl,
       sleep,
       retryDelayMs: 10,
@@ -92,7 +92,7 @@ describe('loadRemoteLog', () => {
       })
 
       const sleep = vi.fn(async () => undefined)
-      const promise = loadRemoteLog('abc', 0, {
+      const promise = loadRemoteLog('abc', 2, {
         fetchImpl,
         sleep,
         maxAttempts: 1,
@@ -117,7 +117,7 @@ describe('loadRemoteLog', () => {
     )
     const sleep = vi.fn(async () => undefined)
 
-    await expect(loadRemoteLog('abc', 0, { fetchImpl, sleep })).rejects.toThrow('日志不存在')
+    await expect(loadRemoteLog('abc', 2, { fetchImpl, sleep })).rejects.toThrow('日志不存在')
     expect(sleep).not.toHaveBeenCalled()
   })
 
@@ -125,7 +125,7 @@ describe('loadRemoteLog', () => {
     const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(new Error('network'))
     const sleep = vi.fn(async () => undefined)
 
-    await expect(loadRemoteLog('abc', 0, { fetchImpl, sleep, maxAttempts: 2 })).rejects.toThrow(
+    await expect(loadRemoteLog('abc', 2, { fetchImpl, sleep, maxAttempts: 2 })).rejects.toThrow(
       REMOTE_LOAD_ERROR,
     )
   })
