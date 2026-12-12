@@ -149,22 +149,37 @@ test('copies echo workshop RGL text', async ({ page, context }) => {
 })
 
 test('page scrollbar reveals near the edge or while scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 })
   await page.goto('/')
   await page.waitForTimeout(200)
 
   const html = page.locator('html')
+  const thumb = page.locator('.page-scrollbar-thumb')
   await expect(html).not.toHaveClass(/is-near/)
   await expect(html).not.toHaveClass(/is-scrolling/)
+  await expect(thumb).toHaveCount(1)
 
-  await page.mouse.move(1270, 360)
+  const contentWidth = await page.evaluate(() => document.documentElement.clientWidth)
+
+  await page.mouse.move(1270, 250)
   await expect(html).toHaveClass(/is-near/)
+  await expect(thumb).toHaveCSS('opacity', '1')
 
-  await page.mouse.move(200, 360)
+  const contentWidthAfter = await page.evaluate(() => document.documentElement.clientWidth)
+  expect(contentWidthAfter).toBe(contentWidth)
+  expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  )
+
+  await page.mouse.move(200, 250)
   await expect(html).not.toHaveClass(/is-near/)
+  await expect(thumb).toHaveCSS('opacity', '0')
 
   await page.evaluate(() => window.dispatchEvent(new Event('scroll')))
   await expect(html).toHaveClass(/is-scrolling/)
+  await expect(thumb).toHaveCSS('opacity', '1')
   await expect(html).not.toHaveClass(/is-scrolling/, { timeout: 2000 })
+  await expect(thumb).toHaveCSS('opacity', '0', { timeout: 2000 })
 })
 
 test('toggles between light and dark themes', async ({ page }) => {

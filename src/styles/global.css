@@ -61,46 +61,58 @@ body {
   background-attachment: fixed;
 }
 
+html {
+  scrollbar-width: none;
+}
+
 body::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-  cursor: default;
-}
-
-body::-webkit-scrollbar-track {
-  background: transparent;
-  cursor: default;
-}
-
-body::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: 0;
-  background-color: transparent;
-  background-clip: padding-box;
-  cursor: default;
-  transition: background-color 0.18s ease;
-}
-
-html.is-scrolling body::-webkit-scrollbar-thumb,
-html.is-near body::-webkit-scrollbar-thumb {
-  background-color: var(--page-scrollbar-thumb);
-}
-
-html.is-scrolling body::-webkit-scrollbar-thumb:hover,
-html.is-near body::-webkit-scrollbar-thumb:hover {
-  background-color: var(--page-scrollbar-thumb-hover);
-}
-
-body::-webkit-scrollbar-thumb:active {
-  cursor: default;
-}
-
-body::-webkit-scrollbar-button {
   display: none;
 }
 
-body::-webkit-scrollbar-corner {
-  background: transparent;
+.page-scrollbar-track {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  width: 10px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.page-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 6px;
+  border-radius: 0;
+  background: var(--page-scrollbar-thumb);
+  opacity: 0;
+  pointer-events: none;
+  cursor: default;
+  touch-action: none;
+  will-change: transform;
+  transition:
+    opacity 0.18s ease,
+    background-color 0.18s ease;
+}
+
+html.is-scrolling .page-scrollbar-track,
+html.is-near .page-scrollbar-track,
+html.is-dragging .page-scrollbar-track {
+  pointer-events: auto;
+}
+
+html.is-scrolling .page-scrollbar-thumb,
+html.is-near .page-scrollbar-thumb,
+html.is-dragging .page-scrollbar-thumb {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.page-scrollbar-thumb:hover,
+.page-scrollbar-thumb:active {
+  background: var(--page-scrollbar-thumb-hover);
 }
 
 h1,

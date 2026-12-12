@@ -18,6 +18,7 @@ import { CodeView } from './ui/components/CodeView'
 import { ExportBar } from './ui/components/ExportBar'
 import { ImageLightbox } from './ui/components/ImageLightbox'
 import { LARGE_LOG_THRESHOLD, LogInput } from './ui/components/LogInput'
+import { PageScrollbar } from './ui/components/PageScrollbar'
 import { PlayerTable } from './ui/components/PlayerTable'
 import { PreviewList } from './ui/components/PreviewList'
 import { RemoteStatus } from './ui/components/RemoteStatus'
@@ -747,6 +748,7 @@ export default function App() {
 
       <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <PageScrollbar />
 
       <footer className="app-footer">
         <p>仑质 / OlivOS-Team Copyright ©2021-2026 olivos.run</p>
